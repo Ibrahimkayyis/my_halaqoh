@@ -19,6 +19,7 @@ import 'package:my_halaqoh/src/core/theme/data/theme_repository.dart';
 import 'package:my_halaqoh/src/core/theme/cubit/theme_cubit.dart';
 import 'package:my_halaqoh/src/core/locale/data/locale_repository.dart';
 import 'package:my_halaqoh/src/core/locale/cubit/locale_cubit.dart';
+import 'package:my_halaqoh/src/modules/guru_badal/presentation/cubits/badal_session_cubit.dart';
 
 // Auth Layer
 import 'package:my_halaqoh/src/modules/auth/data/datasources/remote/auth_remote_datasource.dart';
@@ -55,19 +56,6 @@ import 'package:my_halaqoh/src/modules/master_data/data/datasources/remote/sourc
 import 'package:my_halaqoh/src/modules/master_data/data/repositories_impl/santri_extra_target_repository_impl.dart';
 import 'package:my_halaqoh/src/modules/master_data/domain/repositories/santri_extra_target_repository.dart';
 import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/santri_extra_target_cubit.dart';
-
-// Kelas & Program Master Data
-import 'package:my_halaqoh/src/modules/master_data/data/datasources/remote/source/abstract/kelas_remote_datasource.dart';
-import 'package:my_halaqoh/src/modules/master_data/data/datasources/remote/source/implementation/kelas_remote_datasource_impl.dart';
-import 'package:my_halaqoh/src/modules/master_data/domain/repositories/kelas_repository.dart';
-import 'package:my_halaqoh/src/modules/master_data/data/repositories_impl/kelas_repository_impl.dart';
-import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/kelas_cubit.dart';
-
-import 'package:my_halaqoh/src/modules/master_data/data/datasources/remote/source/abstract/program_remote_datasource.dart';
-import 'package:my_halaqoh/src/modules/master_data/data/datasources/remote/source/implementation/program_remote_datasource_impl.dart';
-import 'package:my_halaqoh/src/modules/master_data/domain/repositories/program_repository.dart';
-import 'package:my_halaqoh/src/modules/master_data/data/repositories_impl/program_repository_impl.dart';
-import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/program_cubit.dart';
 
 // Master Data — Presentation Layer (Cubits)
 import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/guru_cubit.dart';
@@ -147,18 +135,6 @@ import 'package:my_halaqoh/src/modules/sertifikasi_tahfidz/domain/repositories/s
 import 'package:my_halaqoh/src/modules/sertifikasi_tahfidz/data/repositories_impl/sertifikasi_repository_impl.dart';
 import 'package:my_halaqoh/src/modules/sertifikasi_tahfidz/presentation/cubits/sertifikasi_cubit.dart';
 
-// Super Admin — Data Layer
-import 'package:my_halaqoh/src/modules/super_admin/data/datasources/remote/source/abstract/activity_log_remote_datasource.dart';
-import 'package:my_halaqoh/src/modules/super_admin/data/datasources/remote/source/implementation/activity_log_remote_datasource_impl.dart';
-import 'package:my_halaqoh/src/modules/super_admin/data/repositories_impl/activity_log_repository_impl.dart';
-
-// Super Admin — Domain Layer
-import 'package:my_halaqoh/src/modules/super_admin/domain/repositories/activity_log_repository.dart';
-
-// Super Admin — Presentation Layer
-import 'package:my_halaqoh/src/modules/super_admin/presentation/cubits/impersonation/impersonation_cubit.dart';
-import 'package:my_halaqoh/src/modules/super_admin/presentation/cubits/activity_log/activity_log_cubit.dart';
-
 // Feedback — Data Layer
 import 'package:my_halaqoh/src/modules/feedback/data/datasources/remote/source/abstract/feedback_remote_datasource.dart';
 import 'package:my_halaqoh/src/modules/feedback/data/datasources/remote/source/implementation/feedback_remote_datasource_impl.dart';
@@ -236,10 +212,10 @@ Future<void> initDependencies() async {
 
   // ── Master Data — Remote DataSources ──────────────────────────────────────
   sl.registerLazySingleton<GuruRemoteDataSource>(
-    () => GuruRemoteDataSourceImpl(sl(), sl()),
+    () => GuruRemoteDataSourceImpl(sl()),
   );
   sl.registerLazySingleton<SantriRemoteDataSource>(
-    () => SantriRemoteDataSourceImpl(sl(), sl()),
+    () => SantriRemoteDataSourceImpl(sl()),
   );
   sl.registerLazySingleton<HalaqohRemoteDataSource>(
     () => HalaqohRemoteDataSourceImpl(sl()),
@@ -247,32 +223,19 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<TargetHafalanRemoteDataSource>(
     () => TargetHafalanRemoteDataSourceImpl(sl()),
   );
-  sl.registerLazySingleton<KelasRemoteDataSource>(
-    () => KelasRemoteDataSourceImpl(sl()),
-  );
-  sl.registerLazySingleton<ProgramRemoteDataSource>(
-    () => ProgramRemoteDataSourceImpl(sl()),
-  );
 
   // ── Master Data — Repositories ────────────────────────────────────────────
   sl.registerLazySingleton<GuruRepository>(
     () => GuruRepositoryImpl(sl(), sl(), sl<ActivityLogService>()),
   );
   sl.registerLazySingleton<SantriRepository>(
-    () => SantriRepositoryImpl(
-        sl(), sl(), sl<FirebaseFirestore>(), sl<ActivityLogService>()),
+    () => SantriRepositoryImpl(sl(), sl(), sl<ActivityLogService>()),
   );
   sl.registerLazySingleton<HalaqohRepository>(
-    () => HalaqohRepositoryImpl(sl(), sl(), sl<ActivityLogService>()),
+    () => HalaqohRepositoryImpl(sl(), sl()),
   );
   sl.registerLazySingleton<TargetHafalanRepository>(
-    () => TargetHafalanRepositoryImpl(sl(), sl(), sl<ActivityLogService>()),
-  );
-  sl.registerLazySingleton<KelasRepository>(
-    () => KelasRepositoryImpl(sl()),
-  );
-  sl.registerLazySingleton<ProgramRepository>(
-    () => ProgramRepositoryImpl(sl()),
+    () => TargetHafalanRepositoryImpl(sl(), sl()),
   );
 
   // ── Master Data — Cubits ──────────────────────────────────────────────────
@@ -280,8 +243,6 @@ Future<void> initDependencies() async {
   sl.registerFactory<SantriCubit>(() => SantriCubit(sl()));
   sl.registerFactory<HalaqohCubit>(() => HalaqohCubit(sl()));
   sl.registerFactory<TargetHafalanCubit>(() => TargetHafalanCubit(sl()));
-  sl.registerFactory<KelasCubit>(() => KelasCubit(sl()));
-  sl.registerFactory<ProgramCubit>(() => ProgramCubit(sl()));
 
   // ── Master Data — SantriExtraTarget (Firestore teacher-added targets) ──────
   sl.registerLazySingleton<SantriExtraTargetRemoteDataSource>(
@@ -428,25 +389,10 @@ Future<void> initDependencies() async {
   sl.registerFactory<LaporanHafalanCubit>(() => LaporanHafalanCubit(sl()));
   sl.registerFactory<LaporanHafalanHalaqohCubit>(() => LaporanHafalanHalaqohCubit(sl()));
 
-  // ── Super Admin — DataSources ─────────────────────────────────────────────
-  sl.registerLazySingleton<ActivityLogRemoteDataSource>(
-    () => ActivityLogRemoteDataSourceImpl(sl<FirebaseFirestore>()),
-  );
-
-  // ── Super Admin — Repository ──────────────────────────────────────────────
-  sl.registerLazySingleton<ActivityLogRepository>(
-    () => ActivityLogRepositoryImpl(sl()),
-  );
-
-  // ── Super Admin — ImpersonationCubit (Singleton — persists across nav) ─────
-  // MUST be Singleton (not Factory) so impersonation state is preserved
-  // when navigating between screens during an active impersonation session.
-  sl.registerSingleton<ImpersonationCubit>(ImpersonationCubit());
-
-  // ── Super Admin — ActivityLogCubit (Factory — scoped to screen) ───────────
-  sl.registerFactory<ActivityLogCubit>(
-    () => ActivityLogCubit(sl()),
-  );
+  // ── Guru Badal — BadalSessionCubit (Singleton — persists across nav) ──────
+  // MUST be Singleton so the selected target guru and halaqoh persist while
+  // navigating between dashboard, absensi, hafalan, etc.
+  sl.registerSingleton<BadalSessionCubit>(BadalSessionCubit());
 
   // ── Feedback & Bug Reports ────────────────────────────────────────────────
   sl.registerLazySingleton<FeedbackRemoteDataSource>(

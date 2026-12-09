@@ -114,8 +114,11 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       orElse: () {},
     );
 
+    final prog = (myHalaqoh?.program ?? '').toUpperCase();
     final effectiveProgramType =
-        myHalaqoh?.program == 'T' ? 'takhassus' : 'reguler';
+        (prog == 'T' || prog == 'TAKHALSSUS' || prog == 'TAKHASSUS')
+            ? 'takhassus'
+            : 'reguler';
 
     bool isSantriLoading = false;
     List<SantriModel> mySantriList = [];

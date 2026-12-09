@@ -21,31 +21,29 @@ import 'src/core/theme/app_theme.dart';
 import 'src/core/theme/theme_mode.dart';
 import 'src/core/locale/cubit/locale_cubit.dart';
 
-// Master Data — Hive & Cubits
+// Master Data â€” Hive & Cubits
 import 'src/modules/master_data/data/datasources/local/hive_adapters.dart';
 import 'src/modules/master_data/data/datasources/local/master_data_local_datasource.dart';
 import 'src/modules/master_data/presentation/cubits/guru_cubit.dart';
 import 'src/modules/master_data/presentation/cubits/santri_cubit.dart';
 import 'src/modules/master_data/presentation/cubits/halaqoh_cubit.dart';
 import 'src/modules/master_data/presentation/cubits/target_hafalan_cubit.dart';
-import 'src/modules/master_data/presentation/cubits/kelas_cubit.dart';
-import 'src/modules/master_data/presentation/cubits/program_cubit.dart';
 
-// Guru Absensi — Hive & Sync
+// Guru Absensi â€” Hive & Sync
 import 'src/modules/guru_absensi/data/datasources/local/absensi_hive_adapters.dart';
 import 'src/modules/guru_absensi/data/datasources/remote/source/implementation/absensi_sync_service.dart';
 
-// Guru Hafalan — Sync
+// Guru Hafalan â€” Sync
 import 'src/modules/guru_hafalan/domain/services/hafalan_sync_service.dart';
 
 // Auth
 import 'src/modules/auth/presentation/cubits/auth_cubit.dart';
 import 'src/modules/auth/presentation/cubits/auth_state.dart';
 
-// Super Admin
-import 'src/modules/super_admin/presentation/cubits/impersonation/impersonation_cubit.dart';
+// Guru Badal
+import 'src/modules/guru_badal/presentation/cubits/badal_session_cubit.dart';
 
-// ── FCM Background Message Handler ────────────────────────────────────────────
+// â”€â”€ FCM Background Message Handler â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // MUST be a top-level function (not inside a class).
 // CONSTRAINT: This runs in a SEPARATE BACKGROUND ISOLATE.
 // Do NOT use GetIt (sl), Cubits, BuildContext, or any UI code here.
@@ -57,7 +55,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // Add any background data-only processing here if required in the future.
 }
 
-// ── Parallel helper: Android notification channel setup ───────────────────────
+// â”€â”€ Parallel helper: Android notification channel setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Completely independent of Firebase, Hive, and GetIt.
 // Safe to run in parallel with _initHive() and QuranService.
 Future<void> _initNotificationChannels() async {
@@ -76,7 +74,8 @@ Future<void> _initNotificationChannels() async {
   const sertifikasiChannel = AndroidNotificationChannel(
     'my_halaqoh_sertifikasi',
     'Notifikasi Sertifikasi Tahfidz MyHalaqoh',
-    description: 'Notifikasi jadwal, hasil, dan kelulusan ujian sertifikasi tahfidz.',
+    description:
+        'Notifikasi jadwal, hasil, dan kelulusan ujian sertifikasi tahfidz.',
     importance: Importance.high,
   );
   final plugin = FlutterLocalNotificationsPlugin();
@@ -91,12 +90,14 @@ Future<void> _initNotificationChannels() async {
       final payload = response.payload;
       if (payload == 'absensi') pendingNotificationTab.value = 2;
       if (payload == 'hafalan') pendingNotificationTab.value = 1;
-      if (payload == 'sertifikasi') pendingNotificationRoute.value = 'sertifikasi';
+      if (payload == 'sertifikasi')
+        pendingNotificationRoute.value = 'sertifikasi';
     },
   );
-  final androidImpl =
-      plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+  final androidImpl = plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
   await androidImpl?.createNotificationChannel(absensiChannel);
   await androidImpl?.createNotificationChannel(hafalanChannel);
   await androidImpl?.createNotificationChannel(sertifikasiChannel);
@@ -119,13 +120,13 @@ void _setupNotificationTapHandlers() {
     final channelId = type == 'sertifikasi'
         ? 'my_halaqoh_sertifikasi'
         : type == 'hafalan'
-            ? 'my_halaqoh_hafalan'
-            : 'my_halaqoh_absensi';
+        ? 'my_halaqoh_hafalan'
+        : 'my_halaqoh_absensi';
     final channelName = type == 'sertifikasi'
         ? 'Notifikasi Sertifikasi Tahfidz MyHalaqoh'
         : type == 'hafalan'
-            ? 'Notifikasi Hafalan MyHalaqoh'
-            : 'Notifikasi Absensi MyHalaqoh';
+        ? 'Notifikasi Hafalan MyHalaqoh'
+        : 'Notifikasi Absensi MyHalaqoh';
 
     final plugin = FlutterLocalNotificationsPlugin();
     plugin.show(
@@ -158,7 +159,7 @@ void _handleRemoteMessageTap(RemoteMessage message) {
   }
 }
 
-// ── Parallel helper: Hive initialization ──────────────────────────────────────
+// â”€â”€ Parallel helper: Hive initialization â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Completely independent of Firebase and GetIt.
 // Adapters MUST be registered here (before MasterDataLocalDataSource.init()).
 // Safe to run in parallel with _initNotificationChannels() and QuranService.
@@ -174,10 +175,8 @@ void main() async {
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
-  // ── 1. Firebase (MUST be first — Firestore, Auth, Messaging all depend on it)
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // â”€â”€ 1. Firebase (MUST be first â€” Firestore, Auth, Messaging all depend on it)
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Register FCM background handler immediately after Firebase init.
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
@@ -187,22 +186,22 @@ void main() async {
   // which the WaliSantriDashboardWrapperScreen listens to.
   _setupNotificationTapHandlers();
 
-  // ── 2. Parallel initialization ────────────────────────────────────────────
+  // â”€â”€ 2. Parallel initialization â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // These three tasks are completely independent of each other:
-  //   • _initNotificationChannels() — uses only flutter_local_notifications
-  //   • _initHive()                 — uses only hive_flutter
-  //   • QuranService.initialize()   — reads assets/data/quran.json via rootBundle
-  // Running them concurrently saves ~200–400ms vs serial execution.
+  //   â€¢ _initNotificationChannels() â€” uses only flutter_local_notifications
+  //   â€¢ _initHive()                 â€” uses only hive_flutter
+  //   â€¢ QuranService.initialize()   â€” reads assets/data/quran.json via rootBundle
+  // Running them concurrently saves ~200â€“400ms vs serial execution.
   await Future.wait([
     _initNotificationChannels(),
     _initHive(),
     QuranService.instance.initialize(),
   ]);
 
-  // ── 3. Firebase App Check (fire-and-forget — does NOT block startup) ──────
+  // â”€â”€ 3. Firebase App Check (fire-and-forget â€” does NOT block startup) â”€â”€â”€â”€â”€â”€
   // App Check tokens are cached locally after the first successful activation.
   // On subsequent cold starts the token is served from cache (near-instant).
-  // Making this non-blocking saves 500ms–3s on slow networks / first launch.
+  // Making this non-blocking saves 500msâ€“3s on slow networks / first launch.
   // Security is preserved: Firestore Security Rules remain the primary guard.
   // If App Check enforcement is enabled in Firebase Console, all requests
   // automatically include the token once activation resolves in the background.
@@ -219,25 +218,25 @@ void main() async {
   //       debugPrint('[AppCheck] Activation warning: $e');
   //     });
 
-  // ── 4. GetIt Dependencies ─────────────────────────────────────────────────
+  // â”€â”€ 4. GetIt Dependencies â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Requires: Firebase (step 1) + Hive adapters registered (step 2).
   // SharedPreferences.getInstance() is called inside initDependencies().
   await initDependencies();
 
-  // ── 5. Open Hive Boxes ────────────────────────────────────────────────────
+  // â”€â”€ 5. Open Hive Boxes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Requires: GetIt ready (step 4) + Hive initialized (step 2).
-  // Must run BEFORE runApp() — cubits may read Hive cache on first frame.
+  // Must run BEFORE runApp() â€” cubits may read Hive cache on first frame.
   await sl<MasterDataLocalDataSource>().init();
 
-  // ── 6. Theme & Locale (parallelized) ─────────────────────────────────────
-  // Both read from SharedPreferences using different keys — safe to run concurrently.
+  // â”€â”€ 6. Theme & Locale (parallelized) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Both read from SharedPreferences using different keys â€” safe to run concurrently.
   // Requires: GetIt ready (step 4).
   await Future.wait([
     sl<ThemeCubit>().initialize(),
     sl<LocaleCubit>().initialize(),
   ]);
 
-  // ── 7. Sync Services (fire-and-forget) ────────────────────────────────────
+  // â”€â”€ 7. Sync Services (fire-and-forget) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // These manage their own lifecycle via connectivity_plus stream listeners.
   // They do NOT need to complete before runApp().
   sl<AbsensiSyncService>().start();
@@ -295,17 +294,15 @@ class _MyAppState extends State<MyApp> {
       providers: [
         BlocProvider.value(value: sl<ThemeCubit>()),
         BlocProvider.value(value: sl<LocaleCubit>()),
-        // Auth Cubit — checkAuthStatus() initiated in initState()
+        // Auth Cubit â€” checkAuthStatus() initiated in initState()
         BlocProvider.value(value: sl<AuthCubit>()),
-        // Master Data Cubits
+        // Master Data Cubits (shared read layer)
         BlocProvider(create: (_) => sl<GuruCubit>()..watchAll()),
         BlocProvider(create: (_) => sl<SantriCubit>()..watchAll()),
         BlocProvider(create: (_) => sl<HalaqohCubit>()..watchAll()),
         BlocProvider(create: (_) => sl<TargetHafalanCubit>()..watchAll()),
-        BlocProvider(create: (_) => sl<KelasCubit>()..watchAll()),
-        BlocProvider(create: (_) => sl<ProgramCubit>()..watchAll()),
-        // Super Admin — Singleton cubit, persists across all navigations
-        BlocProvider.value(value: sl<ImpersonationCubit>()),
+        // Guru Badal — Singleton cubit, persists across all navigations
+        BlocProvider.value(value: sl<BadalSessionCubit>()),
       ],
       child: BlocListener<AuthCubit, AuthState>(
         // Only trigger routing when the state genuinely changes type.
@@ -332,12 +329,12 @@ class _MyAppState extends State<MyApp> {
             terminatedByOtherDevice: (_) => true,
             orElse: () => false,
           );
-          // Only react when crossing the authenticated ↔ unauthenticated boundary or terminated.
+          // Only react when crossing the authenticated â†” unauthenticated boundary or terminated.
           return (!wasAuthenticated && isAuthenticated) ||
               (!wasUnauthenticated && isUnauthenticated) ||
               isTerminated;
         },
-        // ── Native Splash Routing ────────────────────────────────────────────
+        // â”€â”€ Native Splash Routing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         // Listens to AuthCubit state changes. When auth resolves (either
         // authenticated or unauthenticated), we push to the correct root route
         // and IMMEDIATELY remove the native splash so the UI is revealed.
@@ -350,26 +347,26 @@ class _MyAppState extends State<MyApp> {
               context.read<SantriCubit>().watchAll();
               context.read<HalaqohCubit>().watchAll();
               context.read<TargetHafalanCubit>().watchAll();
-              context.read<KelasCubit>().watchAll();
-              context.read<ProgramCubit>().watchAll();
-              final programStr =
-                  (user.programType == 'T') ? 'takhassus' : 'reguler';
+              final programStr = (user.programType == 'T')
+                  ? 'takhassus'
+                  : 'reguler';
 
-              if (user.role == 'admin') {
-                _appRouter.replace(const DashboardWrapperRoute());
-              } else if (user.role == 'guru') {
-                _appRouter.replace(
-                  GuruDashboardWrapperRoute(programType: programStr),
-                );
+              if (user.role == 'guru') {
+                if (user.isBadal) {
+                  _appRouter.replace(const BadalGuruPickerRoute());
+                } else {
+                  _appRouter.replace(
+                    GuruDashboardWrapperRoute(programType: programStr),
+                  );
+                }
               } else if (user.role == 'santri') {
                 _appRouter.replace(
                   WaliSantriDashboardWrapperRoute(programType: programStr),
                 );
-              } else if (user.role == 'super_admin') {
-                _appRouter.replace(const SuperAdminPickerRoute());
               } else {
-                // Unknown role — fall through to login
-                _appRouter.replace(const LoginRoute());
+                // Unsupported or unknown role — sign out and return to login
+                context.read<AuthCubit>().logout();
+                _appRouter.replaceAll([const LoginRoute()]);
               }
               // Remove the native splash immediately after navigation is queued.
               FlutterNativeSplash.remove();
@@ -381,6 +378,7 @@ class _MyAppState extends State<MyApp> {
               });
             },
             unauthenticated: () {
+              sl<BadalSessionCubit>().clearSession();
               pendingNotificationRoute.value = null;
               pendingNotificationTab.value = null;
               if (_appRouter.stack.isNotEmpty &&
@@ -390,13 +388,14 @@ class _MyAppState extends State<MyApp> {
               FlutterNativeSplash.remove();
             },
             terminatedByOtherDevice: (_) {
+              sl<BadalSessionCubit>().clearSession();
               pendingNotificationRoute.value = null;
               pendingNotificationTab.value = null;
               _appRouter.replaceAll([const LoginRoute()]);
               FlutterNativeSplash.remove();
             },
             orElse: () {
-              // loading / initial — keep the native splash visible; do nothing.
+              // loading / initial â€” keep the native splash visible; do nothing.
             },
           );
         },

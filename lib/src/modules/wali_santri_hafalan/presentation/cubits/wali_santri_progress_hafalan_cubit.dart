@@ -19,7 +19,7 @@ class WaliSantriProgressHafalanCubit extends Cubit<WaliSantriProgressHafalanStat
     _subscription?.cancel();
     
     _subscription = _repository.watchAllZiyadahBySantriId(santriId).listen(
-      (ziyadahList) {
+      (ziyadahList) async {
         // Convert WaliSantriHafalanModel Ziyadah list to list of segments
         final segments = ziyadahList.map((item) {
           return {
@@ -29,11 +29,17 @@ class WaliSantriProgressHafalanCubit extends Cubit<WaliSantriProgressHafalanStat
           };
         }).toList();
 
-        // QuranService natively merges overlapping segments and calculates detailed precise percentages
-        final progress = QuranService.instance.calculateProgress(segments);
-        emit(WaliSantriProgressHafalanState.loaded(progress));
+        // QuranService natively merges overlapping segments with cache & async isolate optimization
+        final progress = await QuranService.instance.calculateProgressAsync(segments);
+        if (!isClosed) {
+          emit(WaliSantriProgressHafalanState.loaded(progress));
+        }
       },
-      onError: (e) => emit(WaliSantriProgressHafalanState.error(e.toString())),
+      onError: (e) {
+        if (!isClosed) {
+          emit(WaliSantriProgressHafalanState.error(e.toString()));
+        }
+      },
     );
   }
 

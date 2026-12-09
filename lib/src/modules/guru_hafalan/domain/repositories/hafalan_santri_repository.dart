@@ -32,6 +32,10 @@ abstract class HafalanSantriRepository {
   /// up-to-date data from remote.
   Future<void> forceRefreshFromRemote(String santriId);
 
+  /// One-shot sync for all hafalan records of a specific halaqoh from Firestore into Hive.
+  /// Used by halaqoh screens to fetch all students' records in a single batch query.
+  Future<void> syncHalaqohFromRemote(String halaqohId);
+
   /// Watch hafalan records for a specific halaqoh from Firestore, updating the local Hive cache.
   Stream<List<HafalanSantriModel>> watchByHalaqohFromRemote(String halaqohId);
 

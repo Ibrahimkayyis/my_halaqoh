@@ -10,15 +10,9 @@ class FeedbackRepositoryImpl implements FeedbackRepository {
 
   @override
   Future<String> submitFeedback(FeedbackModel feedback) async {
-    final feedbackId = await _remoteDataSource.submitFeedback(feedback);
-
-    // Enqueue email notification to /mail for developer (Option A)
-    await _remoteDataSource.sendEmailNotification(
-      feedback: feedback,
-      feedbackId: feedbackId,
-    );
-
-    return feedbackId;
+    // Email notification to /mail is handled server-side by the
+    // sendFeedbackEmail Firestore trigger (prevents HTML injection / spoofing).
+    return _remoteDataSource.submitFeedback(feedback);
   }
 
   @override

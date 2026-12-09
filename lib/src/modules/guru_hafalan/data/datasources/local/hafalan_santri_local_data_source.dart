@@ -1,46 +1,126 @@
+import 'dart:async';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../../../master_data/data/datasources/local/master_data_local_datasource.dart';
 import '../../../domain/models/hafalan_santri_model.dart';
 
 class HafalanSantriLocalDataSource {
-  /// Returns the open box, or throws [StateError] if it is not yet open.
-  /// Use [_boxOrNull] for read paths that should silently skip when closed.
-  Box<HafalanSantriModel> get _box =>
-      Hive.box<HafalanSantriModel>(MasterDataBoxNames.hafalanSantri);
+  /// Returns the open box synchronously if available, or `null` when closed.
+  Box<HafalanSantriModel>? get _boxOrNull {
+    if (Hive.isBoxOpen(MasterDataBoxNames.hafalanSantri)) {
+      final box = Hive.box<HafalanSantriModel>(MasterDataBoxNames.hafalanSantri);
+      if (box.isOpen) return box;
+    }
+    return null;
+  }
 
-  Box<HafalanSantriModel>? get _boxOrNull => Hive.isBoxOpen(MasterDataBoxNames.hafalanSantri)
-      ? Hive.box<HafalanSantriModel>(MasterDataBoxNames.hafalanSantri)
-      : null;
+  /// Ensures the hafalan Hive box is open (auto-reopening after
+  /// [Hive.deleteFromDisk] on logout/account switch or hot restart).
+  Future<Box<HafalanSantriModel>> _openBoxSafely() async {
+    const name = MasterDataBoxNames.hafalanSantri;
+    if (Hive.isBoxOpen(name)) {
+      final box = Hive.box<HafalanSantriModel>(name);
+      if (box.isOpen) return box;
+    }
+    try {
+      return await Hive.openBox<HafalanSantriModel>(name);
+    } catch (_) {
+      try {
+        await Hive.deleteBoxFromDisk(name);
+      } catch (_) {}
+      return await Hive.openBox<HafalanSantriModel>(name);
+    }
+  }
 
   /// Put a single record
   Future<void> put(HafalanSantriModel model) async {
-    await _box.put(model.id, model);
+    final box = await _openBoxSafely();
+    await box.put(model.id, model);
   }
 
   /// Put multiple records in batch
   Future<void> putAll(List<HafalanSantriModel> list) async {
     if (list.isEmpty) return;
+    final box = await _openBoxSafely();
     final map = {for (final item in list) item.id: item};
-    await _box.putAll(map);
+    await box.putAll(map);
+  }
+
+  /// Helper for list equality to prevent redundant stream emissions
+  bool _isHafalanListEqual(List<HafalanSantriModel> a, List<HafalanSantriModel> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   /// Watch all records for a specific santri, month, and year.
-  /// Emits current data immediately, then on every Hive change.
-  /// Terminates gracefully if the box is closed (e.g. on hot restart).
-  Stream<List<HafalanSantriModel>> watchHafalanBySantriId(String santriId, int month, int year) async* {
-    final box = _boxOrNull;
-    if (box == null) return;
-    // Emit current snapshot first
-    yield _getFilteredHafalan(santriId, month, year);
-    // Then emit on every change, stopping if box closes
-    try {
-      await for (final _ in box.watch()) {
-        if (!box.isOpen) break;
-        yield _getFilteredHafalan(santriId, month, year);
+  /// Emits current data immediately, then debounces and filters Hive mutations
+  /// to strictly those affecting this specific santri and month/year.
+  Stream<List<HafalanSantriModel>> watchHafalanBySantriId(
+      String santriId, int month, int year) {
+    late StreamController<List<HafalanSantriModel>> controller;
+    StreamSubscription? subscription;
+    Timer? debounceTimer;
+    List<HafalanSantriModel>? lastEmitted;
+
+    void attachBox(Box<HafalanSantriModel> box) {
+      if (!box.isOpen || controller.isClosed) return;
+
+      void emitCurrent() {
+        if (!box.isOpen || controller.isClosed) return;
+        final current = _getFilteredHafalan(santriId, month, year);
+        if (lastEmitted == null || !_isHafalanListEqual(lastEmitted!, current)) {
+          lastEmitted = current;
+          controller.add(current);
+        }
       }
-    } on HiveError catch (_) {
-      // Box was closed (e.g. hot restart) — end stream silently.
+
+      void scheduleEmit() {
+        debounceTimer?.cancel();
+        debounceTimer = Timer(const Duration(milliseconds: 50), () {
+          emitCurrent();
+        });
+      }
+
+      emitCurrent();
+      try {
+        subscription = box.watch().listen(
+          (event) {
+            if (!box.isOpen) return;
+            // Granular filter: ignore mutations for other santri / other months
+            if (event.value is HafalanSantriModel) {
+              final model = event.value as HafalanSantriModel;
+              if (model.santriId != santriId) return;
+              if (model.tanggalSetoran.month != month ||
+                  model.tanggalSetoran.year != year) {
+                return;
+              }
+            }
+            scheduleEmit();
+          },
+          onError: (_) {},
+        );
+      } on HiveError catch (_) {}
     }
+
+    controller = StreamController<List<HafalanSantriModel>>.broadcast(
+      onListen: () {
+        final box = _boxOrNull;
+        if (box != null) {
+          attachBox(box);
+        } else {
+          _openBoxSafely().then(attachBox).catchError((_) {});
+        }
+      },
+      onCancel: () {
+        debounceTimer?.cancel();
+        subscription?.cancel();
+      },
+    );
+
+    return controller.stream;
   }
 
   /// Helper to get filtered list
@@ -69,20 +149,69 @@ class HafalanSantriLocalDataSource {
   }
 
   /// Watch all Ziyadah records for progress calculation.
-  /// Emits current data immediately, then on every Hive change.
-  /// Terminates gracefully if the box is closed (e.g. on hot restart).
-  Stream<List<HafalanSantriModel>> watchAllZiyadahBySantriId(String santriId) async* {
-    final box = _boxOrNull;
-    if (box == null) return;
-    yield _getAllZiyadah(santriId);
-    try {
-      await for (final _ in box.watch()) {
-        if (!box.isOpen) break;
-        yield _getAllZiyadah(santriId);
+  /// 
+  /// Multi-tier performance optimizations:
+  /// 1. Granular filter: ignores mutations belonging to other santri ($O(1)$).
+  /// 2. Debounce (50ms): collapses rapid batch writes (e.g. 72 records) into 1 single emit.
+  /// 3. Deep equality check: only emits when the santri's Ziyadah records actually changed.
+  Stream<List<HafalanSantriModel>> watchAllZiyadahBySantriId(String santriId) {
+    late StreamController<List<HafalanSantriModel>> controller;
+    StreamSubscription? subscription;
+    Timer? debounceTimer;
+    List<HafalanSantriModel>? lastEmitted;
+
+    void attachBox(Box<HafalanSantriModel> box) {
+      if (!box.isOpen || controller.isClosed) return;
+
+      void emitCurrent() {
+        if (!box.isOpen || controller.isClosed) return;
+        final current = _getAllZiyadah(santriId);
+        if (lastEmitted == null || !_isHafalanListEqual(lastEmitted!, current)) {
+          lastEmitted = current;
+          controller.add(current);
+        }
       }
-    } on HiveError catch (_) {
-      // Box was closed — end stream silently.
+
+      void scheduleEmit() {
+        debounceTimer?.cancel();
+        debounceTimer = Timer(const Duration(milliseconds: 50), () {
+          emitCurrent();
+        });
+      }
+
+      emitCurrent();
+      try {
+        subscription = box.watch().listen(
+          (event) {
+            if (!box.isOpen) return;
+            // Granular filter: ignore mutations that belong to other santri
+            if (event.value is HafalanSantriModel) {
+              final model = event.value as HafalanSantriModel;
+              if (model.santriId != santriId) return;
+            }
+            scheduleEmit();
+          },
+          onError: (_) {},
+        );
+      } on HiveError catch (_) {}
     }
+
+    controller = StreamController<List<HafalanSantriModel>>.broadcast(
+      onListen: () {
+        final box = _boxOrNull;
+        if (box != null) {
+          attachBox(box);
+        } else {
+          _openBoxSafely().then(attachBox).catchError((_) {});
+        }
+      },
+      onCancel: () {
+        debounceTimer?.cancel();
+        subscription?.cancel();
+      },
+    );
+
+    return controller.stream;
   }
 
   List<HafalanSantriModel> _getAllZiyadah(String santriId) {
@@ -106,23 +235,25 @@ class HafalanSantriLocalDataSource {
 
   /// Mark a record as synced
   Future<void> markAsSynced(String id) async {
-    final item = _box.get(id);
+    final box = await _openBoxSafely();
+    final item = box.get(id);
     if (item != null) {
-      await _box.put(id, item.copyWith(isSynced: true));
+      await box.put(id, item.copyWith(isSynced: true));
     }
   }
 
   /// Mark multiple records as synced
   Future<void> markAllAsSynced(List<String> ids) async {
+    final box = await _openBoxSafely();
     final mapToUpdate = <String, HafalanSantriModel>{};
     for (final id in ids) {
-      final item = _box.get(id);
+      final item = box.get(id);
       if (item != null) {
         mapToUpdate[id] = item.copyWith(isSynced: true);
       }
     }
     if (mapToUpdate.isNotEmpty) {
-      await _box.putAll(mapToUpdate);
+      await box.putAll(mapToUpdate);
     }
   }
 
@@ -158,35 +289,53 @@ class HafalanSantriLocalDataSource {
 
   /// Stream that emits whenever any record in the hafalan box changes.
   /// Used by the dashboard cubit to reactively recompute setoran data.
-  /// Ensures the box is open and emits an initial event immediately.
-  /// Terminates gracefully if the box is closed (e.g. on hot restart).
-  Stream<void> watchAnyChanges() async* {
-    Box<HafalanSantriModel> box;
-    if (Hive.isBoxOpen(MasterDataBoxNames.hafalanSantri)) {
-      box = Hive.box<HafalanSantriModel>(MasterDataBoxNames.hafalanSantri);
-    } else {
+  /// Debounces rapid batch mutations (100ms) to avoid CPU spikes.
+  Stream<void> watchAnyChanges() {
+    late StreamController<void> controller;
+    StreamSubscription? subscription;
+    Timer? debounceTimer;
+
+    void attachBox(Box<HafalanSantriModel> box) {
+      if (!box.isOpen || controller.isClosed) return;
+      // Emit initial event so listeners can compute initial state immediately
+      controller.add(null);
       try {
-        box = await Hive.openBox<HafalanSantriModel>(
-            MasterDataBoxNames.hafalanSantri);
-      } catch (_) {
-        return;
-      }
+        subscription = box.watch().listen(
+          (_) {
+            debounceTimer?.cancel();
+            debounceTimer = Timer(const Duration(milliseconds: 100), () {
+              if (!controller.isClosed) {
+                controller.add(null);
+              }
+            });
+          },
+          onError: (_) {},
+        );
+      } on HiveError catch (_) {}
     }
-    // Emit initial event so listeners can compute initial state immediately
-    yield null;
-    try {
-      await for (final _ in box.watch()) {
-        if (!box.isOpen) break;
-        yield null;
-      }
-    } on HiveError catch (_) {
-      // Silently swallow HiveError (box closed on hot restart).
-    }
+
+    controller = StreamController<void>.broadcast(
+      onListen: () {
+        final box = _boxOrNull;
+        if (box != null) {
+          attachBox(box);
+        } else {
+          _openBoxSafely().then(attachBox).catchError((_) {});
+        }
+      },
+      onCancel: () {
+        debounceTimer?.cancel();
+        subscription?.cancel();
+      },
+    );
+
+    return controller.stream;
   }
 
   /// Delete a single record from Hive
   Future<void> delete(String id) async {
-    await _box.delete(id);
+    final box = await _openBoxSafely();
+    await box.delete(id);
   }
 }
 

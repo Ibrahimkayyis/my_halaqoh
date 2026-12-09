@@ -46,19 +46,4 @@ class TargetHafalanRemoteDataSourceImpl
     if (!doc.exists) return null;
     return TargetHafalanMapper.fromFirestore(doc);
   }
-
-  @override
-  Future<void> save(TargetHafalanModel model) async {
-    // Use composite key as document ID
-    final docId = '${model.kelas}_${model.program}';
-    await _col.doc(docId).set(
-          TargetHafalanMapper.toFirestore(model),
-          SetOptions(merge: true),
-        );
-  }
-
-  @override
-  Future<void> delete(String id) async {
-    await _col.doc(id).delete();
-  }
 }

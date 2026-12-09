@@ -16,6 +16,8 @@ class GuruMapper {
       email: data['email'] as String?,
       program: data['program'] as String? ?? 'R', // Default R for backward compatibility
       authUid: data['authUid'] as String?,
+      isBadal: data['isBadal'] as bool? ?? false,
+      parentGuruId: data['parentGuruId'] as String?,
       createdAt: (data['createdAt'] as Timestamp).toDate(),
       updatedAt: (data['updatedAt'] as Timestamp).toDate(),
     );
@@ -30,6 +32,8 @@ class GuruMapper {
       'email': model.email,
       'program': model.program,
       'authUid': model.authUid,
+      'isBadal': model.isBadal,
+      if (model.parentGuruId != null) 'parentGuruId': model.parentGuruId,
       'createdAt': Timestamp.fromDate(model.createdAt),
       'updatedAt': Timestamp.fromDate(model.updatedAt),
     };

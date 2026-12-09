@@ -94,121 +94,6 @@ class AccessDeniedRouteArgs {
 }
 
 /// generated route for
-/// [ActivityLogDetailScreen]
-class ActivityLogDetailRoute extends PageRouteInfo<ActivityLogDetailRouteArgs> {
-  ActivityLogDetailRoute({
-    Key? key,
-    required ActivityLogModel log,
-    List<PageRouteInfo>? children,
-  }) : super(
-         ActivityLogDetailRoute.name,
-         args: ActivityLogDetailRouteArgs(key: key, log: log),
-         initialChildren: children,
-       );
-
-  static const String name = 'ActivityLogDetailRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      final args = data.argsAs<ActivityLogDetailRouteArgs>();
-      return ActivityLogDetailScreen(key: args.key, log: args.log);
-    },
-  );
-}
-
-class ActivityLogDetailRouteArgs {
-  const ActivityLogDetailRouteArgs({this.key, required this.log});
-
-  final Key? key;
-
-  final ActivityLogModel log;
-
-  @override
-  String toString() {
-    return 'ActivityLogDetailRouteArgs{key: $key, log: $log}';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! ActivityLogDetailRouteArgs) return false;
-    return key == other.key && log == other.log;
-  }
-
-  @override
-  int get hashCode => key.hashCode ^ log.hashCode;
-}
-
-/// generated route for
-/// [ActivityLogScreen]
-class ActivityLogRoute extends PageRouteInfo<void> {
-  const ActivityLogRoute({List<PageRouteInfo>? children})
-    : super(ActivityLogRoute.name, initialChildren: children);
-
-  static const String name = 'ActivityLogRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const ActivityLogScreen();
-    },
-  );
-}
-
-/// generated route for
-/// [AddHalaqohScreen]
-class AddHalaqohRoute extends PageRouteInfo<AddHalaqohRouteArgs> {
-  AddHalaqohRoute({
-    Key? key,
-    HalaqohModel? existingHalaqoh,
-    List<PageRouteInfo>? children,
-  }) : super(
-         AddHalaqohRoute.name,
-         args: AddHalaqohRouteArgs(key: key, existingHalaqoh: existingHalaqoh),
-         initialChildren: children,
-       );
-
-  static const String name = 'AddHalaqohRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      final args = data.argsAs<AddHalaqohRouteArgs>(
-        orElse: () => const AddHalaqohRouteArgs(),
-      );
-      return AddHalaqohScreen(
-        key: args.key,
-        existingHalaqoh: args.existingHalaqoh,
-      );
-    },
-  );
-}
-
-class AddHalaqohRouteArgs {
-  const AddHalaqohRouteArgs({this.key, this.existingHalaqoh});
-
-  final Key? key;
-
-  final HalaqohModel? existingHalaqoh;
-
-  @override
-  String toString() {
-    return 'AddHalaqohRouteArgs{key: $key, existingHalaqoh: $existingHalaqoh}';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! AddHalaqohRouteArgs) return false;
-    return key == other.key && existingHalaqoh == other.existingHalaqoh;
-  }
-
-  @override
-  int get hashCode => key.hashCode ^ existingHalaqoh.hashCode;
-}
-
-/// generated route for
 /// [AttendanceScreen]
 class AttendanceRoute extends PageRouteInfo<void> {
   const AttendanceRoute({List<PageRouteInfo>? children})
@@ -220,6 +105,22 @@ class AttendanceRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const AttendanceScreen();
+    },
+  );
+}
+
+/// generated route for
+/// [BadalGuruPickerScreen]
+class BadalGuruPickerRoute extends PageRouteInfo<void> {
+  const BadalGuruPickerRoute({List<PageRouteInfo>? children})
+    : super(BadalGuruPickerRoute.name, initialChildren: children);
+
+  static const String name = 'BadalGuruPickerRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const BadalGuruPickerScreen();
     },
   );
 }
@@ -301,22 +202,6 @@ class DaftarSertifikasiRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const DaftarSertifikasiScreen();
-    },
-  );
-}
-
-/// generated route for
-/// [DashboardWrapperScreen]
-class DashboardWrapperRoute extends PageRouteInfo<void> {
-  const DashboardWrapperRoute({List<PageRouteInfo>? children})
-    : super(DashboardWrapperRoute.name, initialChildren: children);
-
-  static const String name = 'DashboardWrapperRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const DashboardWrapperScreen();
     },
   );
 }
@@ -618,22 +503,6 @@ class GuruDashboardWrapperRouteArgs {
 }
 
 /// generated route for
-/// [GuruPickerScreen]
-class GuruPickerRoute extends PageRouteInfo<void> {
-  const GuruPickerRoute({List<PageRouteInfo>? children})
-    : super(GuruPickerRoute.name, initialChildren: children);
-
-  static const String name = 'GuruPickerRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const GuruPickerScreen();
-    },
-  );
-}
-
-/// generated route for
 /// [HafalanScreen]
 class HafalanRoute extends PageRouteInfo<void> {
   const HafalanRoute({List<PageRouteInfo>? children})
@@ -816,22 +685,6 @@ class KalenderAbsensiRouteArgs {
 }
 
 /// generated route for
-/// [KelolaKelasProgramScreen]
-class KelolaKelasProgramRoute extends PageRouteInfo<void> {
-  const KelolaKelasProgramRoute({List<PageRouteInfo>? children})
-    : super(KelolaKelasProgramRoute.name, initialChildren: children);
-
-  static const String name = 'KelolaKelasProgramRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const KelolaKelasProgramScreen();
-    },
-  );
-}
-
-/// generated route for
 /// [LoginScreen]
 class LoginRoute extends PageRouteInfo<void> {
   const LoginRoute({List<PageRouteInfo>? children})
@@ -949,38 +802,6 @@ class NotificationListRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const NotificationListScreen();
-    },
-  );
-}
-
-/// generated route for
-/// [PengaturanMasterDataScreen]
-class PengaturanMasterDataRoute extends PageRouteInfo<void> {
-  const PengaturanMasterDataRoute({List<PageRouteInfo>? children})
-    : super(PengaturanMasterDataRoute.name, initialChildren: children);
-
-  static const String name = 'PengaturanMasterDataRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const PengaturanMasterDataScreen();
-    },
-  );
-}
-
-/// generated route for
-/// [PengaturanMasterDataSettingsScreen]
-class PengaturanMasterDataSettingsRoute extends PageRouteInfo<void> {
-  const PengaturanMasterDataSettingsRoute({List<PageRouteInfo>? children})
-    : super(PengaturanMasterDataSettingsRoute.name, initialChildren: children);
-
-  static const String name = 'PengaturanMasterDataSettingsRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const PengaturanMasterDataSettingsScreen();
     },
   );
 }
@@ -1300,118 +1121,6 @@ class RiwayatHafalanSantriRouteArgs {
   @override
   int get hashCode =>
       key.hashCode ^ santriId.hashCode ^ name.hashCode ^ nis.hashCode;
-}
-
-/// generated route for
-/// [SantriPickerScreen]
-class SantriPickerRoute extends PageRouteInfo<void> {
-  const SantriPickerRoute({List<PageRouteInfo>? children})
-    : super(SantriPickerRoute.name, initialChildren: children);
-
-  static const String name = 'SantriPickerRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const SantriPickerScreen();
-    },
-  );
-}
-
-/// generated route for
-/// [SelectSantriScreen]
-class SelectSantriRoute extends PageRouteInfo<SelectSantriRouteArgs> {
-  SelectSantriRoute({
-    Key? key,
-    Set<String> assignedSantriIds = const {},
-    int currentSantriCount = 0,
-    Set<String> preSelectedIds = const {},
-    List<PageRouteInfo>? children,
-  }) : super(
-         SelectSantriRoute.name,
-         args: SelectSantriRouteArgs(
-           key: key,
-           assignedSantriIds: assignedSantriIds,
-           currentSantriCount: currentSantriCount,
-           preSelectedIds: preSelectedIds,
-         ),
-         initialChildren: children,
-       );
-
-  static const String name = 'SelectSantriRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      final args = data.argsAs<SelectSantriRouteArgs>(
-        orElse: () => const SelectSantriRouteArgs(),
-      );
-      return SelectSantriScreen(
-        key: args.key,
-        assignedSantriIds: args.assignedSantriIds,
-        currentSantriCount: args.currentSantriCount,
-        preSelectedIds: args.preSelectedIds,
-      );
-    },
-  );
-}
-
-class SelectSantriRouteArgs {
-  const SelectSantriRouteArgs({
-    this.key,
-    this.assignedSantriIds = const {},
-    this.currentSantriCount = 0,
-    this.preSelectedIds = const {},
-  });
-
-  final Key? key;
-
-  final Set<String> assignedSantriIds;
-
-  final int currentSantriCount;
-
-  final Set<String> preSelectedIds;
-
-  @override
-  String toString() {
-    return 'SelectSantriRouteArgs{key: $key, assignedSantriIds: $assignedSantriIds, currentSantriCount: $currentSantriCount, preSelectedIds: $preSelectedIds}';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! SelectSantriRouteArgs) return false;
-    return key == other.key &&
-        const SetEquality().equals(
-          assignedSantriIds,
-          other.assignedSantriIds,
-        ) &&
-        currentSantriCount == other.currentSantriCount &&
-        const SetEquality().equals(preSelectedIds, other.preSelectedIds);
-  }
-
-  @override
-  int get hashCode =>
-      key.hashCode ^
-      const SetEquality().hash(assignedSantriIds) ^
-      currentSantriCount.hashCode ^
-      const SetEquality().hash(preSelectedIds);
-}
-
-/// generated route for
-/// [SuperAdminPickerScreen]
-class SuperAdminPickerRoute extends PageRouteInfo<void> {
-  const SuperAdminPickerRoute({List<PageRouteInfo>? children})
-    : super(SuperAdminPickerRoute.name, initialChildren: children);
-
-  static const String name = 'SuperAdminPickerRoute';
-
-  static PageInfo page = PageInfo(
-    name,
-    builder: (data) {
-      return const SuperAdminPickerScreen();
-    },
-  );
 }
 
 /// generated route for

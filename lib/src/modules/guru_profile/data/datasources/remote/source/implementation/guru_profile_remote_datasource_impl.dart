@@ -34,7 +34,15 @@ class GuruProfileRemoteDataSourceImpl implements GuruProfileRemoteDataSource {
 
   @override
   Future<void> update(GuruModel model) async {
-    await _col.doc(model.id).update(GuruMapper.toFirestore(model));
+    // Only update fields the guru is allowed to change.
+    // NIP, program, authUid, isBadal, and parentGuruId are admin-managed.
+    await _col.doc(model.id).update({
+      'nama': model.nama,
+      'phone': model.phone,
+      'email': model.email,
+      'profilePicture': model.profilePicture,
+      'updatedAt': Timestamp.fromDate(DateTime.now()),
+    });
   }
 
   @override

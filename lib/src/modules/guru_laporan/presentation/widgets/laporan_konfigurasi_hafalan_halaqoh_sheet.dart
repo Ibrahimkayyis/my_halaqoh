@@ -147,7 +147,10 @@ class _LaporanKonfigurasiHafalanHalaqohSheetState
       );
 
   String get _filename {
-    final slug = widget.halaqoh.nama.replaceAll(' ', '_');
+    final raw = widget.halaqoh.nama
+        .replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    final slug = raw.isEmpty ? 'halaqoh' : raw;
     return 'Rekap_Hafalan_${slug}_${DateFormat('yyyyMMdd').format(DateTime.now())}.pdf';
   }
 

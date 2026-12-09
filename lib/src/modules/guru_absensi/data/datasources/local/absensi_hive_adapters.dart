@@ -32,12 +32,15 @@ class AbsensiModelAdapter extends TypeAdapter<AbsensiModel> {
       notifiedAt: notifiedAtMs != null
           ? DateTime.fromMillisecondsSinceEpoch(notifiedAtMs)
           : null,
+      isBadal: (fields[11] as bool?) ?? false,
+      badalGuruId: fields[12] as String?,
+      badalGuruNama: fields[13] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, AbsensiModel obj) {
-    writer.writeByte(10); // field count — updated to 10 (added notifiedAt)
+    writer.writeByte(13); // field count — updated to 13 (added notifiedAt + badal fields)
     writer.writeByte(0);
     writer.write(obj.id);
     writer.writeByte(1);
@@ -59,6 +62,13 @@ class AbsensiModelAdapter extends TypeAdapter<AbsensiModel> {
     // Field 10: notifiedAt — written as nullable int (ms since epoch)
     writer.writeByte(10);
     writer.write(obj.notifiedAt?.millisecondsSinceEpoch);
+    // Fields 11-13: Badal metadata
+    writer.writeByte(11);
+    writer.write(obj.isBadal);
+    writer.writeByte(12);
+    writer.write(obj.badalGuruId);
+    writer.writeByte(13);
+    writer.write(obj.badalGuruNama);
   }
 }
 

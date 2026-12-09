@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:logger/logger.dart';
 
@@ -26,6 +27,9 @@ class QuranService {
   // O(1) lookup maps
   final Map<int, SurahModel> _surahById   = {};
   final Map<int, JuzModel>   _juzByNumber = {};
+
+  // In-memory cache for progress calculation
+  final Map<String, OverallHafalanProgress> _progressCache = {};
 
   // ── Init ──────────────────────────────────────────────────────────────────
 
@@ -59,6 +63,7 @@ class QuranService {
     _data = data;
     _surahById.clear();
     _juzByNumber.clear();
+    _progressCache.clear();
     for (final s in data.surahs) {
       _surahById[s.id] = s;
     }
@@ -132,7 +137,62 @@ class QuranService {
 
   // ── Progress calculation ──────────────────────────────────────────────────
 
+  static String _computeCacheKey(List<Map<String, int>> segments) {
+    if (segments.isEmpty) return 'empty';
+    final sb = StringBuffer();
+    for (int i = 0; i < segments.length; i++) {
+      final seg = segments[i];
+      sb.write('${seg['surah_id']}:${seg['ayat_start']}-${seg['ayat_end']};');
+    }
+    return sb.toString();
+  }
+
+  void _cacheProgress(String key, OverallHafalanProgress progress) {
+    if (_progressCache.length >= 200) {
+      final keysToRemove = _progressCache.keys.take(50).toList();
+      for (final k in keysToRemove) {
+        _progressCache.remove(k);
+      }
+    }
+    _progressCache[key] = progress;
+  }
+
+  void clearProgressCache() {
+    _progressCache.clear();
+  }
+
+  /// Asynchronously calculates hafalan progress with multi-tier optimization:
+  /// 1. Fast in-memory cache lookup ($O(1)$).
+  /// 2. If [memorizedSegments] count is small (< 80), calculates synchronously (< 0.2ms).
+  /// 3. If segments count is large, offloads to background Isolate via Flutter [compute]
+  ///    to prevent UI thread freeze (keeps 60/120 FPS).
+  Future<OverallHafalanProgress> calculateProgressAsync(
+    List<Map<String, int>> memorizedSegments,
+  ) async {
+    _assertInitialized();
+
+    final key = _computeCacheKey(memorizedSegments);
+    final cached = _progressCache[key];
+    if (cached != null) return cached;
+
+    if (memorizedSegments.length < 80) {
+      return calculateProgress(memorizedSegments);
+    }
+
+    try {
+      final result = await compute(
+        _isolateCalculateProgress,
+        _IsolateProgressArgs(_data!, memorizedSegments),
+      );
+      _cacheProgress(key, result);
+      return result;
+    } catch (_) {
+      return calculateProgress(memorizedSegments);
+    }
+  }
+
   /// Calculates hafalan progress per juz for a santri.
+  /// Results are cached in memory for repeated lookups.
   ///
   /// [memorizedSegments]: list of memorized ranges, each with keys:
   /// - surah_id  (int)
@@ -142,6 +202,10 @@ class QuranService {
     List<Map<String, int>> memorizedSegments,
   ) {
     _assertInitialized();
+
+    final key = _computeCacheKey(memorizedSegments);
+    final cached = _progressCache[key];
+    if (cached != null) return cached;
 
     // Group memorized ranges by surah_id
     final Map<int, List<_AyatRange>> bySurah = {};
@@ -165,8 +229,8 @@ class QuranService {
         final surahSegInJuz = surah.segmentForJuz(juz.number);
         if (surahSegInJuz == null) continue;
 
-        final ranges   = bySurah[surah.id] ?? [];
-        final memorizedSet = _collectMemorizedInRange(
+        final ranges = bySurah[surah.id] ?? [];
+        final memorizedSet = _collectMemorizedInRangeStatic(
           ranges:     ranges,
           rangeStart: surahSegInJuz.ayatStart,
           rangeEnd:   surahSegInJuz.ayatEnd,
@@ -195,36 +259,14 @@ class QuranService {
       (sum, j) => sum + j.memorizedAyat,
     );
 
-    return OverallHafalanProgress(
+    final result = OverallHafalanProgress(
       totalAyatQuran:  _data!.surahs.fold(0, (s, x) => s + x.ayatCount),
       totalMemorized:  totalMemorized,
       juzProgressList: juzProgressList,
     );
-  }
 
-  Set<int> _collectMemorizedInRange({
-    required List<_AyatRange> ranges,
-    required int rangeStart,
-    required int rangeEnd,
-  }) {
-    if (ranges.isEmpty) return const {};
-    final memorized = <int>{};
-    for (final r in ranges) {
-      // Guard: skip if there is no overlap between the memorized range and
-      // the juz segment. Using .clamp() alone is insufficient because when
-      // both r.start and r.end fall outside rangeStart–rangeEnd on the same
-      // side, .clamp() forces both to rangeStart (or rangeEnd), making s==e
-      // and causing exactly 1 phantom ayat to be counted per non-overlapping
-      // juz segment.
-      if (r.end < rangeStart || r.start > rangeEnd) continue;
-
-      final s = r.start < rangeStart ? rangeStart : r.start;
-      final e = r.end > rangeEnd ? rangeEnd : r.end;
-      for (int a = s; a <= e; a++) {
-        memorized.add(a);
-      }
-    }
-    return Set.unmodifiable(memorized);
+    _cacheProgress(key, result);
+    return result;
   }
 
   /// Returns all segments for a list of target juz numbers.
@@ -240,4 +282,95 @@ class _AyatRange {
   final int start;
   final int end;
   const _AyatRange(this.start, this.end);
+}
+
+class _IsolateProgressArgs {
+  final QuranData data;
+  final List<Map<String, int>> segments;
+  const _IsolateProgressArgs(this.data, this.segments);
+}
+
+OverallHafalanProgress _isolateCalculateProgress(_IsolateProgressArgs args) {
+  final data = args.data;
+  final memorizedSegments = args.segments;
+
+  final Map<int, SurahModel> surahById = {
+    for (final s in data.surahs) s.id: s,
+  };
+
+  final Map<int, List<_AyatRange>> bySurah = {};
+  for (final seg in memorizedSegments) {
+    final sid = seg['surah_id']!;
+    bySurah.putIfAbsent(sid, () => []).add(
+      _AyatRange(seg['ayat_start']!, seg['ayat_end']!),
+    );
+  }
+
+  final juzProgressList = <JuzProgress>[];
+
+  for (final juz in data.juz) {
+    final surahProgressList = <SurahProgress>[];
+    int juzMemorized = 0;
+
+    for (final juzSeg in juz.surahs) {
+      final surah = surahById[juzSeg.surahId];
+      if (surah == null) continue;
+
+      final surahSegInJuz = surah.segmentForJuz(juz.number);
+      if (surahSegInJuz == null) continue;
+
+      final ranges = bySurah[surah.id] ?? [];
+      final memorizedSet = _collectMemorizedInRangeStatic(
+        ranges: ranges,
+        rangeStart: surahSegInJuz.ayatStart,
+        rangeEnd: surahSegInJuz.ayatEnd,
+      );
+
+      juzMemorized += memorizedSet.length;
+      surahProgressList.add(SurahProgress(
+        surahId: surah.id,
+        surahName: surah.name,
+        totalAyat: surahSegInJuz.ayatEnd - surahSegInJuz.ayatStart + 1,
+        memorizedAyat: memorizedSet.length,
+        memorizedAyats: memorizedSet,
+      ));
+    }
+
+    juzProgressList.add(JuzProgress(
+      juzNumber: juz.number,
+      totalAyat: juz.totalAyat,
+      memorizedAyat: juzMemorized,
+      surahProgressList: surahProgressList,
+    ));
+  }
+
+  final totalMemorized = juzProgressList.fold<int>(
+    0,
+    (sum, j) => sum + j.memorizedAyat,
+  );
+
+  return OverallHafalanProgress(
+    totalAyatQuran: data.surahs.fold(0, (s, x) => s + x.ayatCount),
+    totalMemorized: totalMemorized,
+    juzProgressList: juzProgressList,
+  );
+}
+
+Set<int> _collectMemorizedInRangeStatic({
+  required List<_AyatRange> ranges,
+  required int rangeStart,
+  required int rangeEnd,
+}) {
+  if (ranges.isEmpty) return const {};
+  final memorized = <int>{};
+  for (final r in ranges) {
+    if (r.end < rangeStart || r.start > rangeEnd) continue;
+
+    final s = r.start < rangeStart ? rangeStart : r.start;
+    final e = r.end > rangeEnd ? rangeEnd : r.end;
+    for (int a = s; a <= e; a++) {
+      memorized.add(a);
+    }
+  }
+  return Set.unmodifiable(memorized);
 }

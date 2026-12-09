@@ -33,6 +33,15 @@ abstract class AbsensiModel with _$AbsensiModel {
     /// Whether this record has been synced to Firestore
     @Default(false) bool isSynced,
 
+    /// Whether this session was recorded by a substitute teacher (Guru Badal)
+    @Default(false) bool isBadal,
+
+    /// Document ID of the substitute teacher in `/guru/{id}`
+    String? badalGuruId,
+
+    /// Full name of the substitute teacher
+    String? badalGuruNama,
+
     required DateTime createdAt,
     required DateTime updatedAt,
 

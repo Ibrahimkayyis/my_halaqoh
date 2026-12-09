@@ -2,11 +2,13 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_halaqoh/src/core/service_locator/service_locator.dart';
 import 'package:my_halaqoh/src/core/services/activity_log_service.dart';
 import 'package:my_halaqoh/src/core/services/device_service.dart';
 import 'package:my_halaqoh/src/modules/auth/domain/models/device_session_model.dart';
 import 'package:my_halaqoh/src/modules/auth/domain/models/user_model.dart';
+import 'package:my_halaqoh/src/modules/master_data/data/datasources/local/master_data_local_datasource.dart';
 import 'package:my_halaqoh/src/modules/notifications/presentation/cubits/notification_badge_cubit.dart';
 import 'package:my_halaqoh/src/modules/auth/domain/repositories/auth_repository.dart';
 import 'package:my_halaqoh/src/modules/notifications/domain/repositories/notification_repository.dart';
@@ -37,6 +39,28 @@ class AuthCubit extends Cubit<AuthState> {
     });
   }
 
+  static const Set<String> _validMobileRoles = {
+    'guru',
+    'santri',
+  };
+
+  static const Set<String> _webOnlyRoles = {
+    'admin',
+    'super_admin',
+  };
+
+  static const String webAdminOnlyErrorMessage =
+      'Akun Admin dan Super Admin hanya dapat diakses melalui Web Admin MyHalaqoh.';
+
+  Future<void> _clearUserPrefs(String? uid) async {
+    if (uid == null || uid.isEmpty) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('notification_enabled_$uid');
+      await prefs.remove('read_notifications_$uid');
+    } catch (_) {}
+  }
+
   Future<void> _fetchUserMeta() async {
     final result = await _repository.getCurrentUserMeta();
     await result.fold((failure) async {
@@ -54,6 +78,26 @@ class AuthCubit extends Cubit<AuthState> {
       emit(AuthState.error(failure));
       emit(const AuthState.unauthenticated());
     }, (userMeta) async {
+      if (!_validMobileRoles.contains(userMeta.role)) {
+        await _repository.signOut();
+        await _clearUserPrefs(userMeta.uid);
+        try {
+          await Hive.deleteFromDisk();
+        } catch (_) {}
+        final message = _webOnlyRoles.contains(userMeta.role)
+            ? webAdminOnlyErrorMessage
+            : 'Role akun tidak valid. Hubungi admin.';
+        emit(AuthState.error(message));
+        emit(const AuthState.unauthenticated());
+        return;
+      }
+      // Ensure local Hive boxes are open (re-opens cleanly after Hive.deleteFromDisk()
+      // on logout, rejected login, or session eviction in the same app run).
+      try {
+        if (sl.isRegistered<MasterDataLocalDataSource>()) {
+          await sl<MasterDataLocalDataSource>().init();
+        }
+      } catch (_) {}
       await _establishDeviceSession(userMeta);
       emit(AuthState.authenticated(userMeta));
     });
@@ -127,6 +171,7 @@ class AuthCubit extends Cubit<AuthState> {
     await _repository.signOut();
     unawaited(sl<NotificationBadgeCubit>().stop());
     sl<ActivityLogService>().clearCache();
+    await _clearUserPrefs(uid);
 
     try {
       await Hive.deleteFromDisk();
@@ -184,6 +229,7 @@ class AuthCubit extends Cubit<AuthState> {
     // account logging in on this device never reuses stale role/displayName
     // metadata (rule §13.5.4).
     sl<ActivityLogService>().clearCache();
+    await _clearUserPrefs(uid);
 
     // Clean up Hive cache on logout so shared devices don't retain data
     try {
@@ -218,6 +264,7 @@ class AuthCubit extends Cubit<AuthState> {
         }
         unawaited(sl<NotificationBadgeCubit>().stop());
         sl<ActivityLogService>().clearCache();
+        await _clearUserPrefs(uid);
         try {
           await Hive.deleteFromDisk();
         } catch (_) {}

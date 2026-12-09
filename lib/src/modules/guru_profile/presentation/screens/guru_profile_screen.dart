@@ -255,7 +255,15 @@ class _GuruProfileScreenState extends State<GuruProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final linkedDocId = ActiveSessionHelper.getActiveLinkedDocId(context) ?? '';
+    final authUser = ActiveSessionHelper.getActualBadalUser(context);
+    final isBadal = authUser != null;
+    final targetGuru = ActiveSessionHelper.getTargetGuru(context);
+    final targetHalaqoh = ActiveSessionHelper.getTargetHalaqoh(context);
+
+    // If badal: profile should be loaded for badal's own account (authUser.linkedDocId)
+    final linkedDocId = isBadal
+        ? authUser.linkedDocId
+        : (ActiveSessionHelper.getActiveLinkedDocId(context) ?? '');
 
     // Dynamically load profile when linked teacher doc is present
     if (linkedDocId.isNotEmpty && linkedDocId != _lastLoadedId) {
@@ -279,23 +287,27 @@ class _GuruProfileScreenState extends State<GuruProfileScreen> {
       orElse: () {},
     );
 
-    // Find halaqoh assignment for role badge
+    // Find halaqoh assignment for role badge (only for regular teacher)
     HalaqohModel? myHalaqoh;
-    halaqohState.maybeWhen(
-      loaded: (list) {
-        try {
-          myHalaqoh = list.firstWhere((h) => h.guruId == linkedDocId);
-        } catch (_) {}
-      },
-      orElse: () {},
-    );
+    if (!isBadal) {
+      halaqohState.maybeWhen(
+        loaded: (list) {
+          try {
+            myHalaqoh = list.firstWhere((h) => h.guruId == linkedDocId);
+          } catch (_) {}
+        },
+        orElse: () {},
+      );
+    }
 
     final cleanHalaqohName =
         myHalaqoh?.nama.replaceAll(RegExp(r'\s+'), ' ').trim();
 
-    final roleBadge = cleanHalaqohName != null
-        ? t.guruProfile.pengampu(halaqoh: cleanHalaqohName)
-        : t.guruProfile.guruHalaqoh;
+    final roleBadge = isBadal
+        ? 'Akun Guru Badal'
+        : (cleanHalaqohName != null
+            ? t.guruProfile.pengampu(halaqoh: cleanHalaqohName)
+            : t.guruProfile.guruHalaqoh);
 
     return BlocProvider.value(
       value: _profileCubit,
@@ -309,8 +321,12 @@ class _GuruProfileScreenState extends State<GuruProfileScreen> {
           );
           currentGuru ??= fallbackGuru;
 
-          final guruName = currentGuru?.nama ?? t.guruProfile.loading;
-          final guruNip = currentGuru?.nip ?? '';
+          final guruName = isBadal
+              ? (currentGuru?.nama ?? authUser.displayName)
+              : (currentGuru?.nama ?? t.guruProfile.loading);
+          final guruNip = isBadal
+              ? (currentGuru?.nip ?? authUser.identifier)
+              : (currentGuru?.nip ?? '');
           final profilePictureUrl = currentGuru?.profilePicture;
 
           return Scaffold(
@@ -332,23 +348,86 @@ class _GuruProfileScreenState extends State<GuruProfileScreen> {
                       halaqohName: cleanHalaqohName,
                       profilePictureUrl: profilePictureUrl,
                       linkedDocId: linkedDocId,
+                      isBadal: isBadal,
                     ),
+
+                    // ── Active Badal Status Card ──
+                    if (isBadal) ...[
+                      SizedBox(height: 16.h),
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.all(16.w),
+                        decoration: BoxDecoration(
+                          color: colors.warning.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(16.r),
+                          border: Border.all(
+                            color: colors.warning.withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.info_outline_rounded,
+                                  size: 18.sp,
+                                  color: const Color(0xFFB45309),
+                                ),
+                                SizedBox(width: 8.w),
+                                Text(
+                                  'STATUS BADAL AKTIF',
+                                  style: TextStyle(
+                                    fontSize: 11.sp,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.5,
+                                    color: const Color(0xFFB45309),
+                                    fontFamily: 'Poppins',
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 8.h),
+                            Text(
+                              'Sedang membadali: Ustadz ${targetGuru?.nama ?? '-'} (${targetHalaqoh?.nama ?? 'Halaqoh'})',
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w600,
+                                color: colors.textPrimary,
+                                fontFamily: 'Poppins',
+                              ),
+                            ),
+                            SizedBox(height: 4.h),
+                            Text(
+                              'Untuk membadali guru atau halaqoh lain, silakan Keluar (Logout) terlebih dahulu.',
+                              style: TextStyle(
+                                fontSize: 11.5.sp,
+                                color: colors.textSecondary,
+                                fontFamily: 'Poppins',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     SizedBox(height: 24.h),
 
-                    // ── Section 1: Akun & Keamanan ──
-                    _buildSectionHeader(colors, 'AKUN & KEAMANAN'),
-                    SizedBox(height: 8.h),
-                    _buildMenuCard(
-                      colors,
-                      items: [
-                        _MenuItemData(
-                          icon: Icons.lock_outline,
-                          label: t.guruProfile.ubahPassword,
-                          onTap: () => context.router.push(const UbahPasswordRoute()),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 20.h),
+                    // ── Section 1: Akun & Keamanan (Disembunyikan untuk Badal) ──
+                    if (!isBadal) ...[
+                      _buildSectionHeader(colors, 'AKUN & KEAMANAN'),
+                      SizedBox(height: 8.h),
+                      _buildMenuCard(
+                        colors,
+                        items: [
+                          _MenuItemData(
+                            icon: Icons.lock_outline,
+                            label: t.guruProfile.ubahPassword,
+                            onTap: () => context.router.push(const UbahPasswordRoute()),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 20.h),
+                    ],
 
                     // ── Section 2: Preferensi & Informasi ──
                     _buildSectionHeader(colors, 'PREFERENSI & INFORMASI'),
@@ -399,11 +478,12 @@ class _GuruProfileScreenState extends State<GuruProfileScreen> {
                             }
                           },
                         ),
-                        _MenuItemData(
-                          icon: Icons.delete_forever_rounded,
-                          label: t.guruProfile.hapusAkun,
-                          isDestructive: true,
-                          onTap: () async {
+                        if (!isBadal)
+                          _MenuItemData(
+                            icon: Icons.delete_forever_rounded,
+                            label: t.guruProfile.hapusAkun,
+                            isDestructive: true,
+                            onTap: () async {
                             final confirmed =
                                 await ConfirmDeleteAccountDialog.show(context);
                             if (confirmed && context.mounted) {
@@ -522,6 +602,7 @@ class _GuruProfileScreenState extends State<GuruProfileScreen> {
     required String linkedDocId,
     String? profilePictureUrl,
     String? halaqohName,
+    bool isBadal = false,
   }) {
     return Container(
       width: double.infinity,
@@ -542,7 +623,7 @@ class _GuruProfileScreenState extends State<GuruProfileScreen> {
         children: [
           // Avatar circle with camera badge overlay (tappable to change/delete photo)
           GestureDetector(
-            onTap: _isUploadingPhoto
+            onTap: (_isUploadingPhoto || isBadal)
                 ? null
                 : () => _showPhotoOptionsSheet(context, guru, linkedDocId),
             child: Stack(
@@ -579,25 +660,26 @@ class _GuruProfileScreenState extends State<GuruProfileScreen> {
                           ),
                   ),
                 ),
-                // Camera Badge Overlay
-                Positioned(
-                  bottom: -2,
-                  right: -2,
-                  child: Container(
-                    width: 28.w,
-                    height: 28.w,
-                    decoration: BoxDecoration(
-                      color: colors.primary,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: colors.surface, width: 2),
-                    ),
-                    child: Icon(
-                      Icons.camera_alt_rounded,
-                      size: 14.sp,
-                      color: Colors.white,
+                // Camera Badge Overlay (only for regular teacher)
+                if (!isBadal)
+                  Positioned(
+                    bottom: -2,
+                    right: -2,
+                    child: Container(
+                      width: 28.w,
+                      height: 28.w,
+                      decoration: BoxDecoration(
+                        color: colors.primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: colors.surface, width: 2),
+                      ),
+                      child: Icon(
+                        Icons.camera_alt_rounded,
+                        size: 14.sp,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
-                ),
                 if (_isUploadingPhoto)
                   Positioned.fill(
                     child: Container(
@@ -731,41 +813,43 @@ class _GuruProfileScreenState extends State<GuruProfileScreen> {
               ),
             ),
           ],
-          SizedBox(height: 16.h),
+          if (!isBadal) ...[
+            SizedBox(height: 16.h),
 
-          // Quick Action: Edit Profile Button
-          SizedBox(
-            width: double.infinity,
-            height: 38.h,
-            child: OutlinedButton.icon(
-              onPressed: () async {
-                await context.router.push(const EditProfileRoute());
-                if (context.mounted && linkedDocId.isNotEmpty) {
-                  _profileCubit.loadProfile(linkedDocId);
-                  try {
-                    context.read<GuruCubit>().watchAll();
-                  } catch (_) {}
-                }
-              },
-              icon: Icon(Icons.edit_outlined, size: 16.sp, color: colors.primary),
-              label: Text(
-                t.guruProfile.editProfile,
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                  color: colors.primary,
+            // Quick Action: Edit Profile Button
+            SizedBox(
+              width: double.infinity,
+              height: 38.h,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  await context.router.push(const EditProfileRoute());
+                  if (context.mounted && linkedDocId.isNotEmpty) {
+                    _profileCubit.loadProfile(linkedDocId);
+                    try {
+                      context.read<GuruCubit>().watchAll();
+                    } catch (_) {}
+                  }
+                },
+                icon: Icon(Icons.edit_outlined, size: 16.sp, color: colors.primary),
+                label: Text(
+                  t.guruProfile.editProfile,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    color: colors.primary,
+                  ),
                 ),
-              ),
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: colors.primary, width: 1.5),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8.r),
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: colors.primary, width: 1.5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  backgroundColor: colors.surface,
                 ),
-                backgroundColor: colors.surface,
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

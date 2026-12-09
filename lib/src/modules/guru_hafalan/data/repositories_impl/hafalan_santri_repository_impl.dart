@@ -136,6 +136,22 @@ class HafalanSantriRepositoryImpl implements HafalanSantriRepository {
   }
 
   @override
+  Future<void> syncHalaqohFromRemote(String halaqohId) async {
+    _log.i('syncHalaqohFromRemote: Fetching all records for halaqohId=$halaqohId...');
+    try {
+      final remoteRecords = await _remote.fetchByHalaqoh(halaqohId);
+      if (remoteRecords.isNotEmpty) {
+        await _local.putAll(remoteRecords);
+        _log.i('syncHalaqohFromRemote: synced ${remoteRecords.length} records into Hive for halaqohId=$halaqohId.');
+      } else {
+        _log.i('syncHalaqohFromRemote: no records found in Firestore for halaqohId=$halaqohId.');
+      }
+    } catch (e, st) {
+      _log.e('syncHalaqohFromRemote: Firestore fetch failed', error: e, stackTrace: st);
+    }
+  }
+
+  @override
   Stream<List<HafalanSantriModel>> watchByHalaqohFromRemote(String halaqohId) {
     return _remote.watchByHalaqoh(halaqohId).asyncMap((list) async {
       await _local.putAll(list);

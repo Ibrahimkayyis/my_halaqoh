@@ -4,7 +4,9 @@
     "total_juz": 30,
     "total_ayat": 6236,
     "source": "Mushaf Uthmani standar",
-    "generated_for": "MyHalaqoh - PP Luqman Al Hakim Surabaya"
+    "generated_for": "MyHalaqoh - PP Luqman Al Hakim Surabaya",
+    "last_updated": "2026-11-16",
+    "notes": "Disesuaikan dengan kurikulum hafalan Pesantren Luqman Al Hakim (whole surah mapping)"
   },
   "surahs": [
     {
@@ -98,11 +100,6 @@
         {
           "juz": 6,
           "ayat_start": 1,
-          "ayat_end": 81
-        },
-        {
-          "juz": 7,
-          "ayat_start": 82,
           "ayat_end": 120
         }
       ]
@@ -117,11 +114,6 @@
         {
           "juz": 7,
           "ayat_start": 1,
-          "ayat_end": 110
-        },
-        {
-          "juz": 8,
-          "ayat_start": 111,
           "ayat_end": 165
         }
       ]
@@ -136,11 +128,6 @@
         {
           "juz": 8,
           "ayat_start": 1,
-          "ayat_end": 87
-        },
-        {
-          "juz": 9,
-          "ayat_start": 88,
           "ayat_end": 206
         }
       ]
@@ -155,11 +142,6 @@
         {
           "juz": 9,
           "ayat_start": 1,
-          "ayat_end": 40
-        },
-        {
-          "juz": 10,
-          "ayat_start": 41,
           "ayat_end": 75
         }
       ]
@@ -174,11 +156,6 @@
         {
           "juz": 10,
           "ayat_start": 1,
-          "ayat_end": 92
-        },
-        {
-          "juz": 11,
-          "ayat_start": 93,
           "ayat_end": 129
         }
       ]
@@ -202,16 +179,11 @@
       "name": "Hud",
       "name_ar": "هود",
       "ayat_count": 123,
-      "juz_start": 11,
+      "juz_start": 12,
       "juz_mappings": [
         {
-          "juz": 11,
-          "ayat_start": 1,
-          "ayat_end": 5
-        },
-        {
           "juz": 12,
-          "ayat_start": 6,
+          "ayat_start": 1,
           "ayat_end": 123
         }
       ]
@@ -221,16 +193,11 @@
       "name": "Yusuf",
       "name_ar": "يوسف",
       "ayat_count": 111,
-      "juz_start": 12,
+      "juz_start": 13,
       "juz_mappings": [
         {
-          "juz": 12,
-          "ayat_start": 1,
-          "ayat_end": 52
-        },
-        {
           "juz": 13,
-          "ayat_start": 53,
+          "ayat_start": 1,
           "ayat_end": 111
         }
       ]
@@ -315,11 +282,6 @@
         {
           "juz": 15,
           "ayat_start": 1,
-          "ayat_end": 74
-        },
-        {
-          "juz": 16,
-          "ayat_start": 75,
           "ayat_end": 110
         }
       ]
@@ -413,16 +375,11 @@
       "name": "Al-Furqan",
       "name_ar": "الفرقان",
       "ayat_count": 77,
-      "juz_start": 18,
+      "juz_start": 19,
       "juz_mappings": [
         {
-          "juz": 18,
-          "ayat_start": 1,
-          "ayat_end": 20
-        },
-        {
           "juz": 19,
-          "ayat_start": 21,
+          "ayat_start": 1,
           "ayat_end": 77
         }
       ]
@@ -446,16 +403,11 @@
       "name": "An-Naml",
       "name_ar": "النمل",
       "ayat_count": 93,
-      "juz_start": 19,
+      "juz_start": 20,
       "juz_mappings": [
         {
-          "juz": 19,
-          "ayat_start": 1,
-          "ayat_end": 55
-        },
-        {
           "juz": 20,
-          "ayat_start": 56,
+          "ayat_start": 1,
           "ayat_end": 93
         }
       ]
@@ -484,11 +436,6 @@
         {
           "juz": 20,
           "ayat_start": 1,
-          "ayat_end": 45
-        },
-        {
-          "juz": 21,
-          "ayat_start": 46,
           "ayat_end": 69
         }
       ]
@@ -540,16 +487,11 @@
       "name": "Al-Ahzab",
       "name_ar": "الأحزاب",
       "ayat_count": 73,
-      "juz_start": 21,
+      "juz_start": 22,
       "juz_mappings": [
         {
-          "juz": 21,
-          "ayat_start": 1,
-          "ayat_end": 30
-        },
-        {
           "juz": 22,
-          "ayat_start": 31,
+          "ayat_start": 1,
           "ayat_end": 73
         }
       ]
@@ -587,16 +529,11 @@
       "name": "Yasin",
       "name_ar": "يس",
       "ayat_count": 83,
-      "juz_start": 22,
+      "juz_start": 23,
       "juz_mappings": [
         {
-          "juz": 22,
-          "ayat_start": 1,
-          "ayat_end": 27
-        },
-        {
           "juz": 23,
-          "ayat_start": 28,
+          "ayat_start": 1,
           "ayat_end": 83
         }
       ]
@@ -634,16 +571,11 @@
       "name": "Az-Zumar",
       "name_ar": "الزمر",
       "ayat_count": 75,
-      "juz_start": 23,
+      "juz_start": 24,
       "juz_mappings": [
         {
-          "juz": 23,
-          "ayat_start": 1,
-          "ayat_end": 31
-        },
-        {
           "juz": 24,
-          "ayat_start": 32,
+          "ayat_start": 1,
           "ayat_end": 75
         }
       ]
@@ -672,11 +604,6 @@
         {
           "juz": 24,
           "ayat_start": 1,
-          "ayat_end": 46
-        },
-        {
-          "juz": 25,
-          "ayat_start": 47,
           "ayat_end": 54
         }
       ]
@@ -812,16 +739,11 @@
       "name": "Az-Zariyat",
       "name_ar": "الذاريات",
       "ayat_count": 60,
-      "juz_start": 26,
+      "juz_start": 27,
       "juz_mappings": [
         {
-          "juz": 26,
-          "ayat_start": 1,
-          "ayat_end": 30
-        },
-        {
           "juz": 27,
-          "ayat_start": 31,
+          "ayat_start": 1,
           "ayat_end": 60
         }
       ]
@@ -1782,7 +1704,7 @@
     },
     {
       "number": 6,
-      "total_ayat": 110,
+      "total_ayat": 149,
       "surahs": [
         {
           "surah_id": 4,
@@ -1792,118 +1714,83 @@
         {
           "surah_id": 5,
           "ayat_start": 1,
-          "ayat_end": 81
+          "ayat_end": 120
         }
       ]
     },
     {
       "number": 7,
-      "total_ayat": 149,
+      "total_ayat": 165,
       "surahs": [
-        {
-          "surah_id": 5,
-          "ayat_start": 82,
-          "ayat_end": 120
-        },
         {
           "surah_id": 6,
           "ayat_start": 1,
-          "ayat_end": 110
+          "ayat_end": 165
         }
       ]
     },
     {
       "number": 8,
-      "total_ayat": 142,
+      "total_ayat": 206,
       "surahs": [
-        {
-          "surah_id": 6,
-          "ayat_start": 111,
-          "ayat_end": 165
-        },
         {
           "surah_id": 7,
           "ayat_start": 1,
-          "ayat_end": 87
+          "ayat_end": 206
         }
       ]
     },
     {
       "number": 9,
-      "total_ayat": 159,
+      "total_ayat": 75,
       "surahs": [
-        {
-          "surah_id": 7,
-          "ayat_start": 88,
-          "ayat_end": 206
-        },
         {
           "surah_id": 8,
           "ayat_start": 1,
-          "ayat_end": 40
+          "ayat_end": 75
         }
       ]
     },
     {
       "number": 10,
-      "total_ayat": 127,
+      "total_ayat": 129,
       "surahs": [
-        {
-          "surah_id": 8,
-          "ayat_start": 41,
-          "ayat_end": 75
-        },
         {
           "surah_id": 9,
           "ayat_start": 1,
-          "ayat_end": 92
+          "ayat_end": 129
         }
       ]
     },
     {
       "number": 11,
-      "total_ayat": 151,
+      "total_ayat": 109,
       "surahs": [
-        {
-          "surah_id": 9,
-          "ayat_start": 93,
-          "ayat_end": 129
-        },
         {
           "surah_id": 10,
           "ayat_start": 1,
           "ayat_end": 109
-        },
-        {
-          "surah_id": 11,
-          "ayat_start": 1,
-          "ayat_end": 5
         }
       ]
     },
     {
       "number": 12,
-      "total_ayat": 170,
+      "total_ayat": 123,
       "surahs": [
         {
           "surah_id": 11,
-          "ayat_start": 6,
-          "ayat_end": 123
-        },
-        {
-          "surah_id": 12,
           "ayat_start": 1,
-          "ayat_end": 52
+          "ayat_end": 123
         }
       ]
     },
     {
       "number": 13,
-      "total_ayat": 154,
+      "total_ayat": 206,
       "surahs": [
         {
           "surah_id": 12,
-          "ayat_start": 53,
+          "ayat_start": 1,
           "ayat_end": 111
         },
         {
@@ -1936,7 +1823,7 @@
     },
     {
       "number": 15,
-      "total_ayat": 185,
+      "total_ayat": 221,
       "surahs": [
         {
           "surah_id": 17,
@@ -1946,19 +1833,14 @@
         {
           "surah_id": 18,
           "ayat_start": 1,
-          "ayat_end": 74
+          "ayat_end": 110
         }
       ]
     },
     {
       "number": 16,
-      "total_ayat": 269,
+      "total_ayat": 233,
       "surahs": [
-        {
-          "surah_id": 18,
-          "ayat_start": 75,
-          "ayat_end": 110
-        },
         {
           "surah_id": 19,
           "ayat_start": 1,
@@ -1989,7 +1871,7 @@
     },
     {
       "number": 18,
-      "total_ayat": 202,
+      "total_ayat": 182,
       "surahs": [
         {
           "surah_id": 23,
@@ -2000,42 +1882,32 @@
           "surah_id": 24,
           "ayat_start": 1,
           "ayat_end": 64
-        },
-        {
-          "surah_id": 25,
-          "ayat_start": 1,
-          "ayat_end": 20
         }
       ]
     },
     {
       "number": 19,
-      "total_ayat": 339,
+      "total_ayat": 304,
       "surahs": [
         {
           "surah_id": 25,
-          "ayat_start": 21,
+          "ayat_start": 1,
           "ayat_end": 77
         },
         {
           "surah_id": 26,
           "ayat_start": 1,
           "ayat_end": 227
-        },
-        {
-          "surah_id": 27,
-          "ayat_start": 1,
-          "ayat_end": 55
         }
       ]
     },
     {
       "number": 20,
-      "total_ayat": 171,
+      "total_ayat": 250,
       "surahs": [
         {
           "surah_id": 27,
-          "ayat_start": 56,
+          "ayat_start": 1,
           "ayat_end": 93
         },
         {
@@ -2046,19 +1918,14 @@
         {
           "surah_id": 29,
           "ayat_start": 1,
-          "ayat_end": 45
+          "ayat_end": 69
         }
       ]
     },
     {
       "number": 21,
-      "total_ayat": 178,
+      "total_ayat": 124,
       "surahs": [
-        {
-          "surah_id": 29,
-          "ayat_start": 46,
-          "ayat_end": 69
-        },
         {
           "surah_id": 30,
           "ayat_start": 1,
@@ -2073,21 +1940,16 @@
           "surah_id": 32,
           "ayat_start": 1,
           "ayat_end": 30
-        },
-        {
-          "surah_id": 33,
-          "ayat_start": 1,
-          "ayat_end": 30
         }
       ]
     },
     {
       "number": 22,
-      "total_ayat": 169,
+      "total_ayat": 172,
       "surahs": [
         {
           "surah_id": 33,
-          "ayat_start": 31,
+          "ayat_start": 1,
           "ayat_end": 73
         },
         {
@@ -2099,21 +1961,16 @@
           "surah_id": 35,
           "ayat_start": 1,
           "ayat_end": 45
-        },
-        {
-          "surah_id": 36,
-          "ayat_start": 1,
-          "ayat_end": 27
         }
       ]
     },
     {
       "number": 23,
-      "total_ayat": 357,
+      "total_ayat": 353,
       "surahs": [
         {
           "surah_id": 36,
-          "ayat_start": 28,
+          "ayat_start": 1,
           "ayat_end": 83
         },
         {
@@ -2125,21 +1982,16 @@
           "surah_id": 38,
           "ayat_start": 1,
           "ayat_end": 88
-        },
-        {
-          "surah_id": 39,
-          "ayat_start": 1,
-          "ayat_end": 31
         }
       ]
     },
     {
       "number": 24,
-      "total_ayat": 175,
+      "total_ayat": 214,
       "surahs": [
         {
           "surah_id": 39,
-          "ayat_start": 32,
+          "ayat_start": 1,
           "ayat_end": 75
         },
         {
@@ -2150,19 +2002,14 @@
         {
           "surah_id": 41,
           "ayat_start": 1,
-          "ayat_end": 46
+          "ayat_end": 54
         }
       ]
     },
     {
       "number": 25,
-      "total_ayat": 246,
+      "total_ayat": 238,
       "surahs": [
-        {
-          "surah_id": 41,
-          "ayat_start": 47,
-          "ayat_end": 54
-        },
         {
           "surah_id": 42,
           "ayat_start": 1,
@@ -2187,7 +2034,7 @@
     },
     {
       "number": 26,
-      "total_ayat": 195,
+      "total_ayat": 165,
       "surahs": [
         {
           "surah_id": 46,
@@ -2213,21 +2060,16 @@
           "surah_id": 50,
           "ayat_start": 1,
           "ayat_end": 45
-        },
-        {
-          "surah_id": 51,
-          "ayat_start": 1,
-          "ayat_end": 30
         }
       ]
     },
     {
       "number": 27,
-      "total_ayat": 399,
+      "total_ayat": 429,
       "surahs": [
         {
           "surah_id": 51,
-          "ayat_start": 31,
+          "ayat_start": 1,
           "ayat_end": 60
         },
         {

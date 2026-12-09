@@ -11,23 +11,32 @@ import 'package:my_halaqoh/src/modules/auth/presentation/cubits/auth_state.dart'
 class RoleGuard extends AutoRouteGuard {
   final AuthCubit _authCubit;
   final List<String> allowedRoles;
+  final bool disallowBadal;
 
-  RoleGuard(this._authCubit, {required this.allowedRoles});
+  RoleGuard(
+    this._authCubit, {
+    required this.allowedRoles,
+    this.disallowBadal = false,
+  });
 
   @override
   void onNavigation(NavigationResolver resolver, StackRouter router) {
     final state = _authCubit.state;
-    final userRole = state.maybeWhen(
-      authenticated: (user) => user.role,
+    final user = state.maybeWhen(
+      authenticated: (user) => user,
       orElse: () => null,
     );
+    final userRole = user?.role;
+    final isBlockedBadal = disallowBadal && (user?.isBadal ?? false);
 
-    if (userRole != null && allowedRoles.contains(userRole)) {
+    if (userRole != null &&
+        allowedRoles.contains(userRole) &&
+        !isBlockedBadal) {
       resolver.next(true);
     } else {
       // Show access denied screen instead of silently redirecting
       router.push(AccessDeniedRoute(
-        attemptedRole: userRole ?? 'unknown',
+        attemptedRole: isBlockedBadal ? 'guru_badal' : (userRole ?? 'unknown'),
         requiredRoles: allowedRoles,
       ));
       resolver.next(false);

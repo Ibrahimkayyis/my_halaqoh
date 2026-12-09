@@ -6,11 +6,11 @@ import * as admin from "firebase-admin";
 
 import { createUserAccount } from "./createUserAccount";
 import { onDeleteUser } from "./deleteUserAccount";
-import { seedAdmin } from "./adminSeeder";
 import { sendAbsensiNotification } from "./sendAbsensiNotification";
 import { sendHafalanNotification } from "./sendHafalanNotification";
 import { sendSertifikasiNotification } from "./sendSertifikasiNotification";
 import { sendFeedbackNotification } from "./sendFeedbackNotification";
+import { sendFeedbackEmail } from "./sendFeedbackEmail";
 import { resetUserPassword } from "./resetUserPassword";
 import { bulkCreateUserAccounts } from "./bulkCreateUserAccounts";
 import { deleteOwnAccount } from "./deleteOwnAccount";
@@ -32,11 +32,11 @@ setGlobalOptions({
 export {
     createUserAccount,
     onDeleteUser,
-    seedAdmin,
     sendAbsensiNotification,
     sendHafalanNotification,
     sendSertifikasiNotification,
     sendFeedbackNotification,
+    sendFeedbackEmail,
     resetUserPassword,
     bulkCreateUserAccounts,
     deleteOwnAccount,

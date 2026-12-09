@@ -39,12 +39,14 @@ class GuruModelAdapter extends TypeAdapter<GuruModel> {
       program: fields[7] as String? ?? 'R',
       profilePicture: fields[8] as String?,
       email: fields[9] as String?,
+      isBadal: fields[10] as bool? ?? false,
+      parentGuruId: fields[11] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, GuruModel obj) {
-    writer.writeByte(10); // number of fields
+    writer.writeByte(12); // number of fields (0-11)
     writer.writeByte(0);
     writer.write(obj.id);
     writer.writeByte(1);
@@ -65,6 +67,10 @@ class GuruModelAdapter extends TypeAdapter<GuruModel> {
     writer.write(obj.profilePicture);
     writer.writeByte(9);
     writer.write(obj.email);
+    writer.writeByte(10);
+    writer.write(obj.isBadal);
+    writer.writeByte(11);
+    writer.write(obj.parentGuruId);
   }
 }
 
@@ -303,12 +309,15 @@ class HafalanSantriModelAdapter extends TypeAdapter<HafalanSantriModel> {
       notifiedAt: fields[15] != null
           ? DateTime.parse(fields[15] as String)
           : null,
+      isBadal: fields[16] as bool? ?? false,
+      badalGuruId: fields[17] as String?,
+      badalGuruNama: fields[18] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, HafalanSantriModel obj) {
-    writer.writeByte(16); // number of fields (0–15)
+    writer.writeByte(19); // number of fields (0–18)
     writer.writeByte(0);
     writer.write(obj.id);
     writer.writeByte(1);
@@ -341,5 +350,11 @@ class HafalanSantriModelAdapter extends TypeAdapter<HafalanSantriModel> {
     writer.write(obj.isSynced);
     writer.writeByte(15);
     writer.write(obj.notifiedAt?.toIso8601String());
+    writer.writeByte(16);
+    writer.write(obj.isBadal);
+    writer.writeByte(17);
+    writer.write(obj.badalGuruId);
+    writer.writeByte(18);
+    writer.write(obj.badalGuruNama);
   }
 }

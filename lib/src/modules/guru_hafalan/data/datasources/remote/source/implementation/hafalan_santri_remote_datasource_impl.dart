@@ -13,7 +13,10 @@ class HafalanSantriRemoteDataSourceImpl implements HafalanSantriRemoteDataSource
   @override
   Future<HafalanSantriModel> put(HafalanSantriModel model) async {
     final docRef = _collection.doc(model.id);
-    await docRef.set(HafalanSantriMapper.toFirestore(model));
+    await docRef.set(
+      HafalanSantriMapper.toFirestore(model),
+      SetOptions(merge: true),
+    );
     return model.copyWith(isSynced: true);
   }
 
@@ -26,6 +29,18 @@ class HafalanSantriRemoteDataSourceImpl implements HafalanSantriRemoteDataSource
     return snapshot.docs
         .map((doc) => HafalanSantriMapper.fromFirestore(doc as DocumentSnapshot))
         .toList();
+  }
+
+  @override
+  Future<List<HafalanSantriModel>> fetchByHalaqoh(String halaqohId) async {
+    final snapshot = await _collection
+        .where('halaqohId', isEqualTo: halaqohId)
+        .get();
+    final list = snapshot.docs
+        .map((doc) => HafalanSantriMapper.fromFirestore(doc as DocumentSnapshot))
+        .toList();
+    list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return list;
   }
 
   @override

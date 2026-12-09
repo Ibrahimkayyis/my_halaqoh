@@ -1,5 +1,6 @@
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
+import { isValidDocId, MAX_DEVICES_PER_USER, sendEachChunked } from "./fcmUtils";
 
 /**
  * Firestore-triggered Cloud Function that sends FCM push notifications
@@ -57,7 +58,7 @@ export const sendHafalanNotification = onDocumentWritten(
     const juz: number = afterData.juz ?? 0;
     const tanggalSetoran: FirebaseFirestore.Timestamp = afterData.tanggalSetoran;
 
-    if (!santriId || !jenis || !surahName || !tanggalSetoran) {
+    if (!isValidDocId(santriId) || !jenis || !surahName || !tanggalSetoran) {
       console.error(
         `sendHafalanNotification: docId=${event.params.docId} — missing required fields (santriId, jenis, surahName, tanggalSetoran). Aborting.`
       );
@@ -89,7 +90,7 @@ export const sendHafalanNotification = onDocumentWritten(
       return;
     }
 
-    if (!authUid) {
+    if (!isValidDocId(authUid)) {
       console.warn(
         `sendHafalanNotification: santriId=${santriId} has no authUid — Wali Santri account not yet created.`
       );
@@ -157,7 +158,7 @@ export const sendHafalanNotification = onDocumentWritten(
     }));
 
     try {
-      const batchResponse = await messaging.sendEach(messages);
+      const batchResponse = await sendEachChunked(messaging, messages);
 
       const successCount = batchResponse.successCount;
       const failureCount = batchResponse.failureCount;
@@ -235,6 +236,7 @@ async function _resolveUserFcmTokens(
       .collection("users")
       .doc(authUid)
       .collection("devices")
+      .limit(MAX_DEVICES_PER_USER)
       .get();
 
     for (const doc of devicesSnap.docs) {

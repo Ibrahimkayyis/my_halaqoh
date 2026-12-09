@@ -49,42 +49,6 @@ class GuruRepositoryImpl implements GuruRepository {
   }
 
   @override
-  Future<Either<String, String>> add(GuruModel model) async {
-    try {
-      final id = await _remote.add(model);
-      final created = model.copyWith(id: id);
-      await _local.putGuru(created);
-      unawaited(_activityLog.log(
-        action: 'create',
-        module: 'guru',
-        entityId: id,
-        entityName: model.nama,
-        description: 'Menambahkan guru baru: ${model.nama}',
-      ));
-      return Right(id);
-    } catch (e) {
-      return Left('Gagal menambahkan guru: $e');
-    }
-  }
-
-  @override
-  Future<Either<String, int>> addBulk(List<GuruModel> models) async {
-    try {
-      final count = await _remote.addBulk(models);
-      unawaited(_activityLog.log(
-        action: 'create',
-        module: 'guru',
-        entityId: 'BULK_UPLOAD',
-        entityName: 'Bulk Upload Guru',
-        description: 'Menambahkan $count guru via bulk upload',
-      ));
-      return Right(count);
-    } catch (e) {
-      return Left('Gagal menambahkan guru bulk: $e');
-    }
-  }
-
-  @override
   Future<Either<String, void>> update(GuruModel model) async {
     try {
       await _remote.update(model);
@@ -99,41 +63,6 @@ class GuruRepositoryImpl implements GuruRepository {
       return const Right(null);
     } catch (e) {
       return Left('Gagal mengupdate guru: $e');
-    }
-  }
-
-  @override
-  Future<Either<String, void>> delete(String id) async {
-    try {
-      String? guruName;
-      try {
-        final localGuru = _local.guruBox.get(id);
-        guruName = localGuru?.nama;
-      } catch (_) {}
-
-      await _remote.delete(id);
-      await _local.deleteGuru(id);
-
-      unawaited(_activityLog.log(
-        action: 'delete',
-        module: 'guru',
-        entityId: id,
-        entityName: guruName ?? 'ID: $id',
-        description: 'Menghapus guru: ${guruName ?? id}',
-      ));
-      return const Right(null);
-    } catch (e) {
-      return Left('Gagal menghapus guru: $e');
-    }
-  }
-
-  @override
-  Future<Either<String, void>> resetPassword(String authUid) async {
-    try {
-      await _remote.resetPassword(authUid);
-      return const Right(null);
-    } catch (e) {
-      return Left(e.toString().replaceAll('Exception: ', ''));
     }
   }
 }

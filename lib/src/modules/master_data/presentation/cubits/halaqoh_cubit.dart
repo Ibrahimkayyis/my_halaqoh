@@ -30,24 +30,6 @@ class HalaqohCubit extends Cubit<HalaqohState> {
     );
   }
 
-  /// Add a new halaqoh.
-  Future<bool> addHalaqoh(HalaqohModel model) async {
-    final result = await _repository.add(model);
-    return result.isRight();
-  }
-
-  /// Update an existing halaqoh.
-  Future<bool> updateHalaqoh(HalaqohModel model) async {
-    final result = await _repository.update(model);
-    return result.isRight();
-  }
-
-  /// Delete a halaqoh by ID.
-  Future<bool> deleteHalaqoh(String id) async {
-    final result = await _repository.delete(id);
-    return result.isRight();
-  }
-
   @override
   Future<void> close() {
     _subscription?.cancel();

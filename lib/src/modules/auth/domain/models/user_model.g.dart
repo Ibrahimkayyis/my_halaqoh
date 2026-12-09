@@ -13,6 +13,8 @@ _UserModel _$UserModelFromJson(Map<String, dynamic> json) => _UserModel(
   programType: json['programType'] as String?,
   displayName: json['displayName'] as String,
   linkedDocId: json['linkedDocId'] as String,
+  isBadal: json['isBadal'] as bool? ?? false,
+  parentGuruId: json['parentGuruId'] as String?,
 );
 
 Map<String, dynamic> _$UserModelToJson(_UserModel instance) =>
@@ -23,4 +25,6 @@ Map<String, dynamic> _$UserModelToJson(_UserModel instance) =>
       'programType': instance.programType,
       'displayName': instance.displayName,
       'linkedDocId': instance.linkedDocId,
+      'isBadal': instance.isBadal,
+      'parentGuruId': instance.parentGuruId,
     };

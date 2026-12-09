@@ -23,6 +23,9 @@ _HafalanSantriModel _$HafalanSantriModelFromJson(Map<String, dynamic> json) =>
       nilaiTajwid: (json['nilaiTajwid'] as num).toInt(),
       createdAt: DateTime.parse(json['createdAt'] as String),
       isSynced: json['isSynced'] as bool? ?? false,
+      isBadal: json['isBadal'] as bool? ?? false,
+      badalGuruId: json['badalGuruId'] as String?,
+      badalGuruNama: json['badalGuruNama'] as String?,
       notifiedAt: json['notifiedAt'] == null
           ? null
           : DateTime.parse(json['notifiedAt'] as String),
@@ -45,5 +48,8 @@ Map<String, dynamic> _$HafalanSantriModelToJson(_HafalanSantriModel instance) =>
       'nilaiTajwid': instance.nilaiTajwid,
       'createdAt': instance.createdAt.toIso8601String(),
       'isSynced': instance.isSynced,
+      'isBadal': instance.isBadal,
+      'badalGuruId': instance.badalGuruId,
+      'badalGuruNama': instance.badalGuruNama,
       'notifiedAt': instance.notifiedAt?.toIso8601String(),
     };

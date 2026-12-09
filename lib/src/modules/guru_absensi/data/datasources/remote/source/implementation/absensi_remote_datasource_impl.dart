@@ -64,7 +64,9 @@ class AbsensiRemoteDataSourceImpl implements AbsensiRemoteDataSource {
 
   @override
   Future<void> put(AbsensiModel model) async {
-    await _collection.doc(model.id).set(AbsensiMapper.toFirestore(model));
+    await _collection
+        .doc(model.id)
+        .set(AbsensiMapper.toFirestore(model), SetOptions(merge: true));
   }
 
   @override

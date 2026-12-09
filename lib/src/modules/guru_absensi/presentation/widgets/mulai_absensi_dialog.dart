@@ -27,8 +27,10 @@ class MulaiAbsensiDialog extends StatefulWidget {
 }
 
 class _MulaiAbsensiDialogState extends State<MulaiAbsensiDialog> {
-  final DateTime _selectedDate = DateTime.now();
+  DateTime _selectedDate = DateTime.now();
   late String _selectedSesi;
+
+  bool get _isTakhassus => widget.programType.toLowerCase() == 'takhassus';
 
   @override
   void initState() {
@@ -39,7 +41,46 @@ class _MulaiAbsensiDialogState extends State<MulaiAbsensiDialog> {
     );
   }
 
+  Future<void> _pickDate(BuildContext context) async {
+    final now = DateTime.now();
+    final colors = AppColors.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate.isAfter(now) ? now : _selectedDate,
+      firstDate: DateTime(now.year - 1, 1, 1),
+      lastDate: DateTime(now.year, now.month, now.day),
+      cancelText: t.absensi.batal,
+      confirmText: 'PILIH',
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: isDark
+                ? ColorScheme.dark(
+                    primary: colors.primary,
+                    onPrimary: Colors.white,
+                    surface: colors.surface,
+                    onSurface: colors.textPrimary,
+                  )
+                : ColorScheme.light(
+                    primary: colors.primary,
+                    onPrimary: Colors.white,
+                    surface: colors.surface,
+                    onSurface: colors.textPrimary,
+                  ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null && mounted) {
+      setState(() {
+        _selectedDate = picked;
+      });
+    }
+  }
 
   /// Session definitions per program type
   List<_SessionDef> get _sessionDefs {
@@ -61,6 +102,7 @@ class _MulaiAbsensiDialogState extends State<MulaiAbsensiDialog> {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final locale = LocaleSettings.currentLocale.languageCode;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
@@ -76,15 +118,18 @@ class _MulaiAbsensiDialogState extends State<MulaiAbsensiDialog> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    t.absensi.dialogTitle,
-                    style: TextStyle(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w700,
-                      color: colors.textPrimary,
-                      fontFamily: 'Poppins',
+                  Expanded(
+                    child: Text(
+                      t.absensi.dialogTitle,
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w700,
+                        color: colors.textPrimary,
+                        fontFamily: 'Poppins',
+                      ),
                     ),
                   ),
+                  SizedBox(width: 8.w),
                   GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
                     child: Icon(
@@ -98,55 +143,131 @@ class _MulaiAbsensiDialogState extends State<MulaiAbsensiDialog> {
               SizedBox(height: 20.h),
 
               // ── Tanggal Halaqoh ──
-              Text(
-                t.absensi.tanggalHalaqoh,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w600,
-                  color: colors.textSecondary,
-                  letterSpacing: 0.5,
-                  fontFamily: 'Poppins',
-                ),
-              ),
-              SizedBox(height: 8.h),
-              GestureDetector(
-                onTap: null, // Disabled: locked to current date
-                child: Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 14.w,
-                    vertical: 12.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.background,
-                    borderRadius: BorderRadius.circular(10.r),
-                    border: Border.all(
-                      color: colors.border.withValues(alpha: 0.3),
-                      width: 1,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      t.absensi.tanggalHalaqoh,
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w600,
+                        color: colors.textSecondary,
+                        letterSpacing: 0.5,
+                        fontFamily: 'Poppins',
+                      ),
                     ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        DateFormat('dd/MM/yyyy').format(_selectedDate),
+                  if (_isTakhassus) ...[
+                    SizedBox(width: 8.w),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 2.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6.r),
+                      ),
+                      child: Text(
+                        'Takhassus',
                         style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w500,
-                          color: colors.textSecondary,
+                          fontSize: 10.sp,
+                          fontWeight: FontWeight.w600,
+                          color: colors.primary,
                           fontFamily: 'Poppins',
                         ),
                       ),
-                      Icon(
-                        Icons.calendar_today_outlined,
-                        size: 18.sp,
-                        color: colors.textSecondary.withValues(alpha: 0.5),
+                    ),
+                  ],
+                ],
+              ),
+              SizedBox(height: 8.h),
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: _isTakhassus ? () => _pickDate(context) : null,
+                  borderRadius: BorderRadius.circular(10.r),
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 14.w,
+                      vertical: 12.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _isTakhassus ? colors.surface : colors.background,
+                      borderRadius: BorderRadius.circular(10.r),
+                      border: Border.all(
+                        color: _isTakhassus
+                            ? colors.primary.withValues(alpha: 0.4)
+                            : colors.border.withValues(alpha: 0.3),
+                        width: _isTakhassus ? 1.2 : 1.0,
                       ),
-                    ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            DateFormat('EEEE, dd/MM/yyyy', locale)
+                                .format(_selectedDate),
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: _isTakhassus
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: _isTakhassus
+                                  ? colors.textPrimary
+                                  : colors.textSecondary,
+                              fontFamily: 'Poppins',
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          _isTakhassus
+                              ? Icons.edit_calendar_rounded
+                              : Icons.lock_outline_rounded,
+                          size: 18.sp,
+                          color: _isTakhassus
+                              ? colors.primary
+                              : colors.textSecondary.withValues(alpha: 0.5),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 6.h),
+              Row(
+                children: [
+                  Icon(
+                    _isTakhassus
+                        ? Icons.touch_app_outlined
+                        : Icons.info_outline_rounded,
+                    size: 12.sp,
+                    color: _isTakhassus
+                        ? colors.primary.withValues(alpha: 0.8)
+                        : colors.textSecondary.withValues(alpha: 0.7),
+                  ),
+                  SizedBox(width: 4.w),
+                  Expanded(
+                    child: Text(
+                      _isTakhassus
+                          ? t.absensi.mulaiAbsensi.pilihTanggalHint
+                          : t.absensi.mulaiAbsensi.tanggalTerkunciReguler,
+                      style: TextStyle(
+                        fontSize: 10.5.sp,
+                        fontWeight: FontWeight.w500,
+                        color: _isTakhassus
+                            ? colors.primary.withValues(alpha: 0.9)
+                            : colors.textSecondary.withValues(alpha: 0.7),
+                        fontFamily: 'Poppins',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 18.h),
 
               // ── Pilih Sesi ──
               Text(

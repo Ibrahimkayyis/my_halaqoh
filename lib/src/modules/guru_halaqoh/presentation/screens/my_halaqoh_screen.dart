@@ -9,6 +9,7 @@ import 'package:my_halaqoh/src/core/router/app_router.dart';
 import 'package:my_halaqoh/src/core/service_locator/service_locator.dart';
 import 'package:my_halaqoh/src/core/theme/app_colors.dart';
 import 'package:my_halaqoh/src/core/widget/widgets.dart';
+import 'package:my_halaqoh/src/modules/guru_hafalan/domain/repositories/hafalan_santri_repository.dart';
 import 'package:my_halaqoh/src/modules/guru_hafalan/presentation/cubits/progress_hafalan_cubit.dart';
 import 'package:my_halaqoh/src/modules/guru_halaqoh/presentation/widgets/halaqoh_info_card.dart';
 import 'package:my_halaqoh/src/modules/guru_halaqoh/presentation/widgets/santri_list_item.dart';
@@ -36,6 +37,7 @@ class MyHalaqohScreen extends StatefulWidget {
 class _MyHalaqohScreenState extends State<MyHalaqohScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  String? _syncedHalaqohId;
 
   @override
   void initState() {
@@ -84,6 +86,13 @@ class _MyHalaqohScreenState extends State<MyHalaqohScreen> {
       },
       orElse: () {},
     );
+
+    if (myHalaqoh != null && myHalaqoh!.id != _syncedHalaqohId) {
+      _syncedHalaqohId = myHalaqoh!.id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        sl<HafalanSantriRepository>().syncHalaqohFromRemote(_syncedHalaqohId!);
+      });
+    }
 
     List<SantriModel> mySantriList = [];
     bool isSantriLoading = false;
@@ -152,12 +161,20 @@ class _MyHalaqohScreenState extends State<MyHalaqohScreen> {
       backgroundColor: colors.background,
       body: SafeArea(
         bottom: false,
-        child: CustomScrollView(
-          physics: const BouncingScrollPhysics(
-            parent: AlwaysScrollableScrollPhysics(),
-          ),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
+        child: RefreshIndicator(
+          color: colors.primary,
+          onRefresh: () async {
+            if (myHalaqoh != null) {
+              await sl<HafalanSantriRepository>()
+                  .syncHalaqohFromRemote(myHalaqoh!.id);
+            }
+          },
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
             // --- HEADER SECTION ---
             SliverToBoxAdapter(
               child: Container(
@@ -483,6 +500,7 @@ class _MyHalaqohScreenState extends State<MyHalaqohScreen> {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 }

@@ -1,5 +1,6 @@
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
+import { isValidDocId, MAX_DEVICES_PER_USER, sendEachChunked } from "./fcmUtils";
 
 /**
  * Firestore-triggered Cloud Function that sends FCM push notifications
@@ -88,9 +89,9 @@ export const sendSertifikasiNotification = onDocumentWritten(
 
     // ── Fetch FCM tokens for Guru, Santri/Wali, and Penguji ────────────────
     const [guruTokens, waliTokens, pengujiTokens] = await Promise.all([
-      guruId ? _resolveFcmTokensByCollectionAndDocId(db, "guru", guruId) : Promise.resolve([]),
-      santriId ? _resolveFcmTokensByCollectionAndDocId(db, "santri", santriId) : Promise.resolve([]),
-      pengujiId && pengujiId !== guruId
+      isValidDocId(guruId) ? _resolveFcmTokensByCollectionAndDocId(db, "guru", guruId) : Promise.resolve([]),
+      isValidDocId(santriId) ? _resolveFcmTokensByCollectionAndDocId(db, "santri", santriId) : Promise.resolve([]),
+      isValidDocId(pengujiId) && pengujiId !== guruId
         ? _resolveFcmTokensByCollectionAndDocId(db, "guru", pengujiId)
         : Promise.resolve([]),
     ]);
@@ -203,7 +204,7 @@ export const sendSertifikasiNotification = onDocumentWritten(
     // ── Dispatch notifications via FCM ──────────────────────────────────────
     if (messages.length > 0) {
       try {
-        const batchResponse = await messaging.sendEach(messages);
+        const batchResponse = await sendEachChunked(messaging, messages);
         console.log(
           `sendSertifikasiNotification: docId=${event.params.docId} [${afterStatus}] — sent ${batchResponse.successCount}/${messages.length} notifications. Failures: ${batchResponse.failureCount}.`
         );
@@ -260,7 +261,7 @@ async function _resolveFcmTokensByCollectionAndDocId(
     if (!docSnap.exists) return [];
 
     const authUid = docSnap.data()?.authUid;
-    if (!authUid) return [];
+    if (!isValidDocId(authUid)) return [];
 
     const tokens = new Set<string>();
 
@@ -270,6 +271,7 @@ async function _resolveFcmTokensByCollectionAndDocId(
         .collection("users")
         .doc(authUid)
         .collection("devices")
+        .limit(MAX_DEVICES_PER_USER)
         .get();
 
       for (const doc of devicesSnap.docs) {

@@ -266,42 +266,10 @@ class _WaliSantriRiwayatHafalanScreenState
 
           return Scaffold(
             backgroundColor: colors.background,
-            floatingActionButtonLocation: ExpandableFabMenu.location,
-            floatingActionButton: ExpandableFabMenu(
-              margin: EdgeInsets.only(bottom: 92.h, right: 8.w),
-              items: [
-                ExpandableFabItem(
-                  icon: Icons.analytics_outlined,
-                  label: 'Lihat Progress',
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => WaliSantriProgressPerJuzScreen(
-                          name: widget.name,
-                          nis: widget.nis,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                ExpandableFabItem(
-                  icon: Icons.menu_book_outlined,
-                  label: 'Buka Mutaba\'ah',
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => WaliSantriMutabaahScreen(
-                          name: widget.name,
-                          nis: widget.nis,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-            body: SafeArea(
-              child: Column(
+            body: Stack(
+              children: [
+                SafeArea(
+                  child: Column(
                 children: [
                   Expanded(
                     child: SingleChildScrollView(
@@ -447,6 +415,41 @@ class _WaliSantriRiwayatHafalanScreenState
                   ),
                 ],
               ),
+            ),
+                ExpandableFabMenu(
+                  margin: EdgeInsets.only(bottom: 92.h, right: 8.w),
+                  items: [
+                    ExpandableFabItem(
+                      icon: Icons.analytics_outlined,
+                      label: 'Lihat Progress',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => WaliSantriProgressPerJuzScreen(
+                              name: widget.name,
+                              nis: widget.nis,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    ExpandableFabItem(
+                      icon: Icons.menu_book_outlined,
+                      label: 'Buka Mutaba\'ah',
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => WaliSantriMutabaahScreen(
+                              name: widget.name,
+                              nis: widget.nis,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ],
             ),
           );
         },

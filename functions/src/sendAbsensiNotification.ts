@@ -1,5 +1,6 @@
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
+import { isValidDocId, MAX_DEVICES_PER_USER, sendEachChunked } from "./fcmUtils";
 
 /**
  * Firestore-triggered Cloud Function that sends FCM push notifications
@@ -54,7 +55,7 @@ export const sendAbsensiNotification = onDocumentWritten(
     const sesi: string = afterData.sesi ?? "";
     const tanggal: FirebaseFirestore.Timestamp = afterData.tanggal;
 
-    if (!halaqohId || !sesi || !tanggal) {
+    if (!isValidDocId(halaqohId) || !sesi || !tanggal) {
       console.error(
         `sendAbsensiNotification: docId=${event.params.docId} — missing required fields (halaqohId, sesi, tanggal). Aborting.`
       );
@@ -103,7 +104,7 @@ export const sendAbsensiNotification = onDocumentWritten(
 
     await Promise.all(
       records.map(async (record) => {
-        if (!record.santriId || !record.status || record.status === "belum") {
+        if (!isValidDocId(record.santriId) || !record.status || record.status === "belum") {
           // Skip unresolved entries — "belum" means not yet marked
           return;
         }
@@ -123,7 +124,7 @@ export const sendAbsensiNotification = onDocumentWritten(
           }
 
           const authUid: string | undefined = santriSnap.data()?.authUid;
-          if (!authUid) {
+          if (!isValidDocId(authUid)) {
             console.warn(
               `sendAbsensiNotification: santriId=${record.santriId} has no authUid — parent account not yet created.`
             );
@@ -207,9 +208,9 @@ export const sendAbsensiNotification = onDocumentWritten(
       return;
     }
 
-    // ── Dispatch all messages via FCM sendEach (replaces deprecated sendAll) ─
+    // ── Dispatch all messages via chunked FCM sendEach (<=500 per batch) ────
     try {
-      const batchResponse = await messaging.sendEach(messages);
+      const batchResponse = await sendEachChunked(messaging, messages);
 
       const successCount = batchResponse.successCount;
       const failureCount = batchResponse.failureCount;
@@ -329,6 +330,7 @@ async function _resolveUserFcmTokens(
       .collection("users")
       .doc(authUid)
       .collection("devices")
+      .limit(MAX_DEVICES_PER_USER)
       .get();
 
     for (const doc of devicesSnap.docs) {

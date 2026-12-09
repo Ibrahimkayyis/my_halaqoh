@@ -32,6 +32,12 @@ abstract class GuruModel with _$GuruModel {
     /// Firebase Auth UID (nullable — set after auth account is created)
     String? authUid,
 
+    /// Whether this teacher is a dedicated substitute teacher (Guru Badal)
+    @Default(false) bool isBadal,
+
+    /// Parent guru ID if this account was created as a badal clone
+    String? parentGuruId,
+
     required DateTime createdAt,
     required DateTime updatedAt,
   }) = _GuruModel;

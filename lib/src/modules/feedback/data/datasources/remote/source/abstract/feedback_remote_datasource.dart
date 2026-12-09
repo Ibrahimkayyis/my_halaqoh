@@ -6,20 +6,12 @@ abstract class FeedbackRemoteDataSource {
   /// Returns the newly generated document ID.
   Future<String> submitFeedback(FeedbackModel feedback);
 
-  /// Uploads an image file to Firebase Storage under `feedback_attachments/{feedbackId}/`
-  /// and returns the public download URL.
+  /// Uploads an image file to Firebase Storage under `feedback_attachments/{userId}/{feedbackId}/`
+  /// and returns the download URL.
   Future<String> uploadAttachment({
     required String feedbackId,
     required String filePath,
     required int index,
-  });
-
-  /// Writes a document to Firestore `/mail` collection to trigger
-  /// the Firebase 'Trigger Email from Firestore' extension, delivering an email
-  /// to the developer in real time.
-  Future<void> sendEmailNotification({
-    required FeedbackModel feedback,
-    required String feedbackId,
   });
 
   /// Fetches feedbacks submitted by a specific user.
