@@ -1,5 +1,6 @@
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
+import { isValidDocId, MAX_DEVICES_PER_USER, sendEachChunked } from "./fcmUtils";
 
 /**
  * Firestore-triggered Cloud Function that sends FCM push notifications
@@ -46,7 +47,7 @@ export const sendFeedbackNotification = onDocumentWritten(
     }
 
     const userId: string = afterData.userId ?? "";
-    if (!userId) {
+    if (!isValidDocId(userId)) {
       console.warn(
         `sendFeedbackNotification: docId=${event.params.docId} has no userId — skipping.`
       );
@@ -115,7 +116,7 @@ export const sendFeedbackNotification = onDocumentWritten(
 
     // ── Step 3: Dispatch FCM messages ───────────────────────────────────────
     try {
-      const response = await messaging.sendEach(messages);
+      const response = await sendEachChunked(messaging, messages);
       console.log(
         `sendFeedbackNotification: sent ${response.successCount}/${messages.length} messages for feedback ${event.params.docId}`
       );
@@ -130,7 +131,7 @@ export const sendFeedbackNotification = onDocumentWritten(
               errCode === "messaging/invalid-registration-token"
             ) {
               console.warn(
-                `sendFeedbackNotification: stale token detected: ${fcmTokens[idx]}`
+                `sendFeedbackNotification: stale token detected: ${fcmTokens[idx]?.substring(0, 20)}...`
               );
             }
           }
@@ -173,6 +174,7 @@ async function _resolveUserFcmTokens(
       .collection("users")
       .doc(authUid)
       .collection("devices")
+      .limit(MAX_DEVICES_PER_USER)
       .get();
 
     for (const doc of devicesSnap.docs) {

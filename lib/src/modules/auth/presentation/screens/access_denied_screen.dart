@@ -19,10 +19,10 @@ class AccessDeniedScreen extends StatelessWidget {
 
   String _roleLabel(String role) {
     switch (role) {
-      case 'admin':
-        return 'Admin';
       case 'guru':
         return 'Guru';
+      case 'guru_badal':
+        return 'Guru Badal';
       case 'santri':
         return 'Wali Santri';
       default:

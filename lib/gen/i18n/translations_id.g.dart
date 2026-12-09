@@ -41,16 +41,6 @@ class TranslationsId extends Translations {
 	@override late final _TranslationsAppId app = _TranslationsAppId._(_root);
 	@override late final _TranslationsSplashId splash = _TranslationsSplashId._(_root);
 	@override late final _TranslationsAuthId auth = _TranslationsAuthId._(_root);
-	@override late final _TranslationsDashboardId dashboard = _TranslationsDashboardId._(_root);
-	@override late final _TranslationsSantriId santri = _TranslationsSantriId._(_root);
-	@override late final _TranslationsGuruId guru = _TranslationsGuruId._(_root);
-	@override late final _TranslationsHalaqohId halaqoh = _TranslationsHalaqohId._(_root);
-	@override late final _TranslationsTargetHafalanId targetHafalan = _TranslationsTargetHafalanId._(_root);
-	@override late final _TranslationsEditTargetId editTarget = _TranslationsEditTargetId._(_root);
-	@override late final _TranslationsNavId nav = _TranslationsNavId._(_root);
-	@override late final _TranslationsAddDataId addData = _TranslationsAddDataId._(_root);
-	@override late final _TranslationsAddHalaqohId addHalaqoh = _TranslationsAddHalaqohId._(_root);
-	@override late final _TranslationsSelectSantriId selectSantri = _TranslationsSelectSantriId._(_root);
 	@override late final _TranslationsGuruDashboardId guruDashboard = _TranslationsGuruDashboardId._(_root);
 	@override late final _TranslationsGuruNavId guruNav = _TranslationsGuruNavId._(_root);
 	@override late final _TranslationsMyHalaqohScreenId myHalaqohScreen = _TranslationsMyHalaqohScreenId._(_root);
@@ -74,14 +64,10 @@ class TranslationsId extends Translations {
 	@override late final _TranslationsWaliSantriNavId waliSantriNav = _TranslationsWaliSantriNavId._(_root);
 	@override late final _TranslationsWaliSantriPengaturanScreenId WaliSantriPengaturanScreen = _TranslationsWaliSantriPengaturanScreenId._(_root);
 	@override late final _TranslationsDialogsId dialogs = _TranslationsDialogsId._(_root);
-	@override late final _TranslationsMasterDataSettingsId masterDataSettings = _TranslationsMasterDataSettingsId._(_root);
 	@override late final _TranslationsTentangAplikasiScreenId tentangAplikasiScreen = _TranslationsTentangAplikasiScreenId._(_root);
 	@override late final _TranslationsGeneralId general = _TranslationsGeneralId._(_root);
 	@override late final _TranslationsCalendarId calendar = _TranslationsCalendarId._(_root);
 	@override late final _TranslationsLaporanConfigId laporanConfig = _TranslationsLaporanConfigId._(_root);
-	@override late final _TranslationsKelasProgramId kelasProgram = _TranslationsKelasProgramId._(_root);
-	@override late final _TranslationsSuperAdminId superAdmin = _TranslationsSuperAdminId._(_root);
-	@override late final _TranslationsActivityLogId activityLog = _TranslationsActivityLogId._(_root);
 	@override late final _TranslationsFeedbackId feedback = _TranslationsFeedbackId._(_root);
 	@override late final _TranslationsSnackBarId snackBar = _TranslationsSnackBarId._(_root);
 }
@@ -140,286 +126,6 @@ class _TranslationsAuthId extends TranslationsAuthEn {
 	@override String get sessionTerminatedTitle => 'Sesi Berakhir';
 	@override String sessionTerminatedMessage({required Object deviceName}) => 'Sesi Anda telah berakhir karena akun ini telah login di perangkat lain (${deviceName}). Silakan login kembali jika ini adalah Anda.';
 	@override String get sessionTerminatedButton => 'Mengerti';
-}
-
-// Path: dashboard
-class _TranslationsDashboardId extends TranslationsDashboardEn {
-	_TranslationsDashboardId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get greeting => 'Selamat Datang,';
-	@override String get admin => 'Admin';
-	@override String get totalSantri => 'Total Santri';
-	@override String get totalGuru => 'Total Guru';
-	@override String get totalHalaqoh => 'Total Halaqoh';
-	@override String get menuUtama => 'Menu Utama';
-	@override String get kelolaSantri => 'Kelola data Santri';
-	@override String get kelolaGuru => 'Kelola data Guru';
-	@override String get kelolaHalaqoh => 'Kelola Halaqoh';
-	@override String get kelolaTarget => 'Kelola Target';
-	@override String get santriCount => '261 Santri';
-	@override String get guruCount => '28 Guru';
-	@override String get halaqohCount => '20 Halaqoh';
-	@override String get perKelas => 'Per Kelas';
-	@override String santriCountDynamic({required Object count}) => '${count} santri';
-	@override String guruCountDynamic({required Object count}) => '${count} guru';
-	@override String halaqohCountDynamic({required Object count}) => '${count} halaqoh';
-}
-
-// Path: santri
-class _TranslationsSantriId extends TranslationsSantriEn {
-	_TranslationsSantriId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Data Santri';
-	@override String get searchHint => 'Cari Santri';
-	@override String showCount({required Object count}) => 'Menampilkan ${count} Santri';
-	@override String get identitas => 'IDENTITAS';
-	@override String get kelas => 'KELAS';
-	@override String get aksi => 'AKSI';
-	@override String get filter => 'Filter';
-	@override String get all => 'Semua';
-	@override String get noAccountError => 'Santri ini belum memiliki akun yang terhubung.';
-	@override String get resetPasswordTitle => 'Reset Password';
-	@override String resetPasswordConfirm({required Object name}) => 'Apakah Anda yakin ingin mereset password untuk ${name}? Password akan dikembalikan ke default "generasi554".';
-	@override String get resetPasswordButton => 'Ya, Reset';
-	@override String get resetPasswordSuccess => 'Password berhasil direset ke "generasi554".';
-	@override String hideAlumniTooltip({required Object count}) => 'Sembunyikan Alumni (${count})';
-	@override String showAlumniTooltip({required Object count}) => 'Tampilkan Alumni (${count})';
-	@override String get processUpgradeTooltip => 'Proses Kenaikan Kelas';
-	@override String get noActiveSantri => 'Tidak ada santri aktif untuk diproses.';
-	@override String get upgradeClass => 'Naik Kelas';
-	@override String get emptyList => 'Belum ada data santri';
-	@override String upgradeClassConfirmMessage({required Object naikCount, required Object alumniCount, required Object tahunAjaran}) => 'Proses ini akan:\n• Menaikkan kelas ${naikCount} santri\n• Mengarsipkan ${alumniCount} santri kelas 12 sebagai alumni\n• Memperbarui target hafalan ke tahun ajaran ${tahunAjaran}\n\nTindakan ini tidak dapat dibatalkan. Lanjutkan?';
-	@override String upgradeClassSuccessMessage({required Object naikCount, required Object alumniCount}) => 'Kenaikan kelas berhasil diproses. ${naikCount} santri naik kelas, ${alumniCount} alumni baru.';
-	@override String get upgradeClassProcessTitle => 'Proses Kenaikan Kelas';
-	@override String get upgradeClassProcessSubtitle => 'Semua santri aktif akan dinaikkan kelasnya';
-	@override String get newSchoolYear => 'Tahun Ajaran Baru';
-	@override String get upgradeClassWarning => 'Tindakan ini tidak dapat dibatalkan. Pastikan data sudah benar sebelum memproses.';
-	@override String get upgradeClassEffectsTitle => 'Yang akan terjadi';
-	@override String upgradeClassEffectNaik({required Object count}) => '${count} santri aktif akan naik kelas';
-	@override String upgradeClassEffectAlumni({required Object count}) => '${count} santri kelas 12 diarsipkan sebagai alumni';
-	@override String get upgradeClassEffectTarget => 'Target hafalan semua kelas diperbarui';
-	@override String get upgradeClassEffectDataSafe => 'Data hafalan & halaqoh tidak berubah';
-	@override String get upgradeClassEffectAttendanceSafe => 'Riwayat absensi tidak berubah';
-	@override String nisExistsError({required Object nis}) => 'Santri dengan NIS ${nis} sudah terdaftar di sistem.';
-	@override String get kelasRequired => 'Kelas wajib dipilih';
-	@override String get editTitle => 'Edit Data Santri';
-	@override String get nisRequired => 'NIS wajib diisi';
-	@override String get nameRequired => 'Nama wajib diisi';
-}
-
-// Path: guru
-class _TranslationsGuruId extends TranslationsGuruEn {
-	_TranslationsGuruId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Data Guru';
-	@override String get searchHint => 'Cari Guru';
-	@override String showCount({required Object count}) => 'Menampilkan ${count} Guru';
-	@override String get identitas => 'IDENTITAS';
-	@override String get aksi => 'AKSI';
-	@override String get filter => 'Filter';
-	@override String get noAccountError => 'Guru ini belum memiliki akun yang terhubung.';
-	@override String get resetPasswordTitle => 'Reset Password';
-	@override String resetPasswordConfirm({required Object name}) => 'Apakah Anda yakin ingin mereset password untuk ${name}? Password akan dikembalikan ke default "generasi554".';
-	@override String get resetPasswordButton => 'Ya, Reset';
-	@override String get resetPasswordSuccess => 'Password berhasil direset ke "generasi554".';
-	@override String get emptyList => 'Belum ada data guru';
-	@override String nipExistsError({required Object nip}) => 'Guru dengan NIP ${nip} sudah terdaftar di sistem.';
-	@override String get editTitle => 'Edit Data Guru';
-	@override String get nipRequired => 'NIP wajib diisi';
-	@override String get nipDigitsError => 'NIP harus 12 atau 13 digit';
-	@override String get nameRequired => 'Nama wajib diisi';
-	@override String get phoneDigitsError => 'Nomor HP harus 10-13 digit (jika diisi)';
-	@override String get programHalaqohLabel => 'Program Halaqoh';
-	@override String get chooseProgramHint => 'Pilih Program';
-	@override String get programRequired => 'Program wajib dipilih';
-}
-
-// Path: halaqoh
-class _TranslationsHalaqohId extends TranslationsHalaqohEn {
-	_TranslationsHalaqohId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Data Halaqoh';
-	@override String get searchHint => 'Cari Halaqoh';
-	@override String showCount({required Object count}) => 'Menampilkan ${count} Halaqoh';
-	@override String get sort => 'Urutkan';
-	@override String santriCount({required Object count}) => '${count} Santri';
-	@override String kelasLabel({required Object kelas}) => 'Kelas ${kelas}';
-	@override String get all => 'Semua';
-	@override String kelasProgramLabel({required Object kelas, required Object program}) => 'Kelas ${kelas}${program}';
-	@override String get emptyList => 'Belum ada data halaqoh';
-}
-
-// Path: targetHafalan
-class _TranslationsTargetHafalanId extends TranslationsTargetHafalanEn {
-	_TranslationsTargetHafalanId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Target Hafalan';
-	@override String get reguler => 'REGULER';
-	@override String get takhassus => 'TAKHASSUS';
-	@override String get infoText => 'Atur target hafalan untuk setiap kelas, target akan diterapkan untuk seluruh santri pada kelas tersebut.';
-	@override String get infoTextNew => 'Kurikulum hafalan sesuai program pesantren. Semester aktif dapat diatur di sini, sedangkan Tahun Ajaran diperbarui melalui Kenaikan Kelas.';
-	@override String get kelasLabel => 'Kelas';
-	@override String get smp => 'SMP';
-	@override String get semesterAktif => 'Semester Aktif';
-	@override String get belumDitetapkan => 'Belum ditetapkan';
-	@override String get semester1 => 'Semester 1';
-	@override String get semester2 => 'Semester 2';
-	@override String get periodeUTS => 'PTS';
-	@override String get periodeUAS => 'PAS';
-	@override String get tipeIdadTahsin => 'I\'dad Tahsin';
-	@override String get tipeDauroh => 'Dauroh';
-	@override String get tipeMurajaah => 'Muraja\'ah';
-	@override String get tipeUAT => 'UAT (Ujian Akhir Tahfidz)';
-	@override String get editPengaturan => 'Edit Pengaturan';
-	@override String get sma => 'SMA';
-	@override String kelasTitleJenjang({required Object kelas, required Object jenjang}) => 'Kelas ${kelas} ${jenjang}';
-	@override String taSemLabel({required Object ta, required Object sem}) => 'TA: ${ta} • Sem: ${sem}';
-	@override String semesterNumber({required Object number}) => 'SEMESTER ${number}';
-	@override String get tipeZiyadah => 'Ziyadah';
-}
-
-// Path: editTarget
-class _TranslationsEditTargetId extends TranslationsEditTargetEn {
-	_TranslationsEditTargetId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Pengaturan Target Kelas';
-	@override String get tahunAjaran => 'TAHUN AJARAN';
-	@override String get semesterAktif => 'SEMESTER AKTIF';
-	@override String get pilihSemester => 'Pilih Semester yang Sedang Berjalan';
-	@override String get simpanPerubahan => 'Simpan Perubahan';
-}
-
-// Path: nav
-class _TranslationsNavId extends TranslationsNavEn {
-	_TranslationsNavId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get dashboard => 'Dashboard';
-	@override String get santri => 'Santri';
-	@override String get guru => 'Guru';
-	@override String get halaqoh => 'Halaqoh';
-	@override String get target => 'Target';
-	@override String get pengaturan => 'Pengaturan';
-}
-
-// Path: addData
-class _TranslationsAddDataId extends TranslationsAddDataEn {
-	_TranslationsAddDataId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Tambah Data';
-	@override String get subtitle => 'Pilih metode input data yang diinginkan';
-	@override String get inputManual => 'Input Manual';
-	@override String get inputManualDesc => 'Isi form data satu per satu secara detail';
-	@override String get uploadExcel => 'Upload File CSV';
-	@override String get uploadExcelDesc => 'Impor banyak data sekaligus dari file';
-	@override String get addSantriManual => 'Tambah Santri Manual';
-	@override String get addGuruManual => 'Tambah Guru Manual';
-	@override String get nis => 'NIS';
-	@override String get nisHint => 'Nomor Induk Santri';
-	@override String get nip => 'NIP';
-	@override String get nipHint => 'Nomor Induk Pengajar';
-	@override String get namaLengkap => 'Nama Lengkap';
-	@override String get namaSantriHint => 'Nama lengkap siswa';
-	@override String get namaGuruHint => 'Nama lengkap guru';
-	@override String get kelas => 'Kelas';
-	@override String get kelasHint => 'Pilih Kelas';
-	@override String get nomorHp => 'Nomor HP';
-	@override String get nomorHpHint => 'Contoh: 08123456789';
-	@override String get simpan => 'Simpan';
-	@override String get bulkTitle => 'Tambah Data Massal';
-	@override String get bulkSubtitle => 'Import Data secara otomatis menggunakan file excel.';
-	@override String get bulkTapUpload => 'Tap untuk upload file CSV';
-	@override String get bulkFormat => 'Format .csv (Maks. 5MB)';
-	@override String get bulkUploadButton => 'Upload Sekarang';
-	@override String get bulkErrorFileRead => 'Gagal membaca file. Coba pilih file lain.';
-	@override String bulkFileReady({required Object name}) => 'File siap diproses: ${name}';
-	@override String get bulkStatusReading => 'Membaca file...';
-	@override String get bulkErrorFileEmpty => 'File kosong atau tidak memiliki baris data!';
-	@override String get bulkErrorNoValidRows => 'Tidak ada baris data yang valid untuk diunggah!';
-	@override String bulkStatusProcessing({required Object count}) => 'Memproses ${count} baris...';
-	@override String bulkStatusSaving({required Object current, required Object total}) => 'Menyimpan ${current} / ${total} ke server...';
-	@override String get bulkFinishedTitle => 'Selesai!';
-	@override String get bulkSuccess => 'Sukses';
-	@override String get bulkFailed => 'Gagal';
-	@override String get bulkGuruFailNote => 'Catatan: Data gagal disimpan karena Nomor Induk Pegawai (NIP) telah terdaftar di sistem.';
-	@override String get bulkSantriFailNote => 'Catatan: Data gagal disimpan karena Nomor Induk Siswa (NIS) telah terdaftar di sistem.';
-}
-
-// Path: addHalaqoh
-class _TranslationsAddHalaqohId extends TranslationsAddHalaqohEn {
-	_TranslationsAddHalaqohId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Tambah Halaqoh Baru';
-	@override String get namaHalaqoh => 'Nama Halaqoh';
-	@override String get namaHalaqohHint => 'Contoh: Halaqoh 7A';
-	@override String get kelas => 'Kelas';
-	@override String get kelasHint => 'Kelas';
-	@override String get program => 'Program';
-	@override String get programHint => 'Program';
-	@override String get pengampu => 'Pengampu (Guru)';
-	@override String get pengampuHint => 'Cari nama pengampu...';
-	@override String get daftarSantri => 'Daftar Santri';
-	@override String get tambahSantri => '+ Tambah Santri';
-	@override String get nis => 'NIS';
-	@override String get namaSantri => 'NAMA SANTRI';
-	@override String get aksi => 'AKSI';
-	@override String totalTerpilih({required Object count}) => 'Total: ${count} Santri terpilih';
-	@override String get simpanHalaqoh => 'SIMPAN HALAQOH';
-	@override String maxSantriReached({required Object max}) => 'Halaqoh sudah mencapai batas maksimum ${max} santri.';
-	@override String get deleteSantriTitle => 'Hapus Santri?';
-	@override String get deleteSantriMessage => 'Apakah Anda yakin ingin menghapus santri ini dari halaqoh?';
-	@override String get validationEmptyFields => 'Lengkapi nama dan pengampu halaqoh';
-	@override String guruFilteredNotice({required Object count}) => '* ${count} guru disembunyikan karena telah mengampu halaqoh lain.';
-	@override String santriLimitCounter({required Object count, required Object max}) => '${count}/${max} santri';
-}
-
-// Path: selectSantri
-class _TranslationsSelectSantriId extends TranslationsSelectSantriEn {
-	_TranslationsSelectSantriId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Pilih Santri';
-	@override String get searchHint => 'Cari nama atau NIS santri...';
-	@override String get filter => 'FILTER';
-	@override String countLabel({required Object count}) => '${count} Santri';
-	@override String get nis => 'NIS';
-	@override String get nama => 'NAMA';
-	@override String get kelas => 'KELAS';
-	@override String tambahkanButton({required Object count}) => 'TAMBAHKAN (${count}) SANTRI';
-	@override String get allClasses => 'Semua Kelas';
-	@override String get allPrograms => 'Semua Program';
-	@override String maxSantriNotice({required Object max}) => 'Maksimal ${max} santri per halaqoh. Hapus salah satu santri sebelum menambah yang baru.';
-	@override String assignedElsewhereNotice({required Object count}) => '(${count} sudah di halaqoh lain)';
-	@override String slotLimitCounter({required Object count, required Object max}) => '${count}/${max} santri';
-	@override String get emptyList => 'Tidak ada santri';
 }
 
 // Path: guruDashboard
@@ -1079,19 +785,6 @@ class _TranslationsDialogsId extends TranslationsDialogsEn {
 	@override String get deleteAccountConfirm => 'Hapus Akun';
 }
 
-// Path: masterDataSettings
-class _TranslationsMasterDataSettingsId extends TranslationsMasterDataSettingsEn {
-	_TranslationsMasterDataSettingsId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Pengaturan';
-	@override String get tentangAplikasi => 'Tentang Aplikasi';
-	@override String get keluar => 'Keluar';
-	@override String get appVersion => 'Versi {version}';
-}
-
 // Path: tentangAplikasiScreen
 class _TranslationsTentangAplikasiScreenId extends TranslationsTentangAplikasiScreenEn {
 	_TranslationsTentangAplikasiScreenId._(TranslationsId root) : this._root = root, super.internal(root);
@@ -1241,99 +934,6 @@ class _TranslationsLaporanConfigId extends TranslationsLaporanConfigEn {
 	@override late final _TranslationsLaporanConfigPdfId pdf = _TranslationsLaporanConfigPdfId._(_root);
 }
 
-// Path: kelasProgram
-class _TranslationsKelasProgramId extends TranslationsKelasProgramEn {
-	_TranslationsKelasProgramId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Kelola Kelas & Program';
-	@override String get kelasTab => 'Kelas';
-	@override String get programTab => 'Program';
-	@override String get belumAdaKelas => 'Belum ada data kelas';
-	@override String kelasNama({required Object nama}) => 'Kelas ${nama}';
-	@override String urutanPromosi({required Object urutan, required Object nextKelas}) => 'Urutan: ${urutan} | Promosi ke: ${nextKelas}';
-	@override String get lulusAlumni => 'Lulus (Alumni)';
-	@override String get belumAdaProgram => 'Belum ada data program';
-	@override String programId({required Object id}) => 'ID: ${id}';
-	@override String get tambahKelas => 'Tambah Kelas';
-	@override String get editKelas => 'Edit Kelas';
-	@override String get namaKelas => 'Nama Kelas';
-	@override String get namaKelasHint => 'e.g. 7, 8, atau A, B';
-	@override String get namaKelasRequired => 'Nama kelas harus diisi';
-	@override String get urutanKelas => 'Urutan Kelas';
-	@override String get urutanKelasHint => 'e.g. Angka urutan kelas untuk promosi';
-	@override String get urutanRequired => 'Urutan harus diisi';
-	@override String get urutanNumeric => 'Urutan harus berupa angka';
-	@override String get kelasSelanjutnya => 'Kelas Selanjutnya';
-	@override String get pilihKelasSelanjutnya => 'Pilih Kelas Selanjutnya';
-	@override String get batal => 'Batal';
-	@override String get simpan => 'Simpan';
-	@override String gagalMenyimpan({required Object error}) => 'Gagal menyimpan: ${error}';
-	@override String get hapusKelas => 'Hapus Kelas';
-	@override String hapusKelasConfirm({required Object nama}) => 'Apakah Anda yakin ingin menghapus Kelas ${nama}? Tindakan ini tidak dapat dibatalkan.';
-	@override String get hapus => 'Hapus';
-	@override String get gagalMenghapusKelas => 'Gagal menghapus kelas';
-	@override String get tambahProgram => 'Tambah Program';
-	@override String get editProgram => 'Edit Program';
-	@override String get kodeProgram => 'Kode Program';
-	@override String get kodeProgramHint => 'e.g. R, T, atau TH';
-	@override String get kodeProgramRequired => 'Kode program harus diisi';
-	@override String get namaProgram => 'Nama Program';
-	@override String get namaProgramHint => 'e.g. Reguler, Takhassus, atau Tahfidz';
-	@override String get namaProgramRequired => 'Nama program harus diisi';
-	@override String get hapusProgram => 'Hapus Program';
-	@override String hapusProgramConfirm({required Object nama, required Object id}) => 'Apakah Anda yakin ingin menghapus program "${nama}" (${id})? Tindakan ini tidak dapat dibatalkan.';
-	@override String get gagalMenghapusProgram => 'Gagal menghapus program';
-	@override String get aturKelasProgram => 'Atur kelas & program';
-}
-
-// Path: superAdmin
-class _TranslationsSuperAdminId extends TranslationsSuperAdminEn {
-	_TranslationsSuperAdminId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get pickerTitle => 'Pilih Mode Akses';
-	@override String get pickerSubtitle => 'Masuk sebagai';
-	@override String get accessAsAdmin => 'Akses sebagai Admin';
-	@override String get accessAsAdminDesc => 'Kelola guru, santri, halaqoh, dan target hafalan';
-	@override String get accessAsGuru => 'Akses sebagai Guru';
-	@override String get accessAsGuruDesc => 'Pilih guru dan masuk ke fitur absensi & hafalan';
-	@override String get accessAsWali => 'Akses sebagai Wali Santri';
-	@override String get accessAsWaliDesc => 'Pilih santri dan lihat progress & absensi mereka';
-	@override String get viewActivityLog => 'Lihat Log Aktivitas';
-	@override String modeLabel({required Object role, required Object name}) => 'Mode ${role}: ${name}';
-	@override String get exitMode => 'Keluar';
-	@override String get exitModeTooltip => 'Keluar dari mode impersonasi';
-	@override String get guruPickerTitle => 'Pilih Guru';
-	@override String get santriPickerTitle => 'Pilih Santri';
-	@override String get searchGuru => 'Cari guru...';
-	@override String get searchSantri => 'Cari santri...';
-}
-
-// Path: activityLog
-class _TranslationsActivityLogId extends TranslationsActivityLogEn {
-	_TranslationsActivityLogId._(TranslationsId root) : this._root = root, super.internal(root);
-
-	final TranslationsId _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Log Aktivitas';
-	@override String get filterRole => 'Filter Role';
-	@override String get filterModule => 'Filter Modul';
-	@override String get filterAction => 'Filter Aksi';
-	@override String get filterDateFrom => 'Dari Tanggal';
-	@override String get filterDateTo => 'Sampai Tanggal';
-	@override String get allRoles => 'Semua Role';
-	@override String get allModules => 'Semua Modul';
-	@override String get allActions => 'Semua Aksi';
-	@override String get empty => 'Belum ada log aktivitas';
-	@override String get resetFilter => 'Reset Filter';
-}
-
 // Path: feedback
 class _TranslationsFeedbackId extends TranslationsFeedbackEn {
 	_TranslationsFeedbackId._(TranslationsId root) : this._root = root, super.internal(root);
@@ -1413,6 +1013,8 @@ class _TranslationsAbsensiMulaiAbsensiId extends TranslationsAbsensiMulaiAbsensi
 	@override String get maghrib => 'Maghrib';
 	@override String get manualAttendance => 'Absensi Manual';
 	@override String get markAllPresent => 'Tandai Semua Hadir';
+	@override String get pilihTanggalHint => 'Ketuk untuk memilih tanggal';
+	@override String get tanggalTerkunciReguler => 'Terkunci untuk hari ini (Program Reguler)';
 }
 
 // Path: detailAbsensiHariIni.sessions
@@ -1555,196 +1157,6 @@ extension on TranslationsId {
 			case 'auth.sessionTerminatedTitle': return 'Sesi Berakhir';
 			case 'auth.sessionTerminatedMessage': return ({required Object deviceName}) => 'Sesi Anda telah berakhir karena akun ini telah login di perangkat lain (${deviceName}). Silakan login kembali jika ini adalah Anda.';
 			case 'auth.sessionTerminatedButton': return 'Mengerti';
-			case 'dashboard.greeting': return 'Selamat Datang,';
-			case 'dashboard.admin': return 'Admin';
-			case 'dashboard.totalSantri': return 'Total Santri';
-			case 'dashboard.totalGuru': return 'Total Guru';
-			case 'dashboard.totalHalaqoh': return 'Total Halaqoh';
-			case 'dashboard.menuUtama': return 'Menu Utama';
-			case 'dashboard.kelolaSantri': return 'Kelola data Santri';
-			case 'dashboard.kelolaGuru': return 'Kelola data Guru';
-			case 'dashboard.kelolaHalaqoh': return 'Kelola Halaqoh';
-			case 'dashboard.kelolaTarget': return 'Kelola Target';
-			case 'dashboard.santriCount': return '261 Santri';
-			case 'dashboard.guruCount': return '28 Guru';
-			case 'dashboard.halaqohCount': return '20 Halaqoh';
-			case 'dashboard.perKelas': return 'Per Kelas';
-			case 'dashboard.santriCountDynamic': return ({required Object count}) => '${count} santri';
-			case 'dashboard.guruCountDynamic': return ({required Object count}) => '${count} guru';
-			case 'dashboard.halaqohCountDynamic': return ({required Object count}) => '${count} halaqoh';
-			case 'santri.title': return 'Data Santri';
-			case 'santri.searchHint': return 'Cari Santri';
-			case 'santri.showCount': return ({required Object count}) => 'Menampilkan ${count} Santri';
-			case 'santri.identitas': return 'IDENTITAS';
-			case 'santri.kelas': return 'KELAS';
-			case 'santri.aksi': return 'AKSI';
-			case 'santri.filter': return 'Filter';
-			case 'santri.all': return 'Semua';
-			case 'santri.noAccountError': return 'Santri ini belum memiliki akun yang terhubung.';
-			case 'santri.resetPasswordTitle': return 'Reset Password';
-			case 'santri.resetPasswordConfirm': return ({required Object name}) => 'Apakah Anda yakin ingin mereset password untuk ${name}? Password akan dikembalikan ke default "generasi554".';
-			case 'santri.resetPasswordButton': return 'Ya, Reset';
-			case 'santri.resetPasswordSuccess': return 'Password berhasil direset ke "generasi554".';
-			case 'santri.hideAlumniTooltip': return ({required Object count}) => 'Sembunyikan Alumni (${count})';
-			case 'santri.showAlumniTooltip': return ({required Object count}) => 'Tampilkan Alumni (${count})';
-			case 'santri.processUpgradeTooltip': return 'Proses Kenaikan Kelas';
-			case 'santri.noActiveSantri': return 'Tidak ada santri aktif untuk diproses.';
-			case 'santri.upgradeClass': return 'Naik Kelas';
-			case 'santri.emptyList': return 'Belum ada data santri';
-			case 'santri.upgradeClassConfirmMessage': return ({required Object naikCount, required Object alumniCount, required Object tahunAjaran}) => 'Proses ini akan:\n• Menaikkan kelas ${naikCount} santri\n• Mengarsipkan ${alumniCount} santri kelas 12 sebagai alumni\n• Memperbarui target hafalan ke tahun ajaran ${tahunAjaran}\n\nTindakan ini tidak dapat dibatalkan. Lanjutkan?';
-			case 'santri.upgradeClassSuccessMessage': return ({required Object naikCount, required Object alumniCount}) => 'Kenaikan kelas berhasil diproses. ${naikCount} santri naik kelas, ${alumniCount} alumni baru.';
-			case 'santri.upgradeClassProcessTitle': return 'Proses Kenaikan Kelas';
-			case 'santri.upgradeClassProcessSubtitle': return 'Semua santri aktif akan dinaikkan kelasnya';
-			case 'santri.newSchoolYear': return 'Tahun Ajaran Baru';
-			case 'santri.upgradeClassWarning': return 'Tindakan ini tidak dapat dibatalkan. Pastikan data sudah benar sebelum memproses.';
-			case 'santri.upgradeClassEffectsTitle': return 'Yang akan terjadi';
-			case 'santri.upgradeClassEffectNaik': return ({required Object count}) => '${count} santri aktif akan naik kelas';
-			case 'santri.upgradeClassEffectAlumni': return ({required Object count}) => '${count} santri kelas 12 diarsipkan sebagai alumni';
-			case 'santri.upgradeClassEffectTarget': return 'Target hafalan semua kelas diperbarui';
-			case 'santri.upgradeClassEffectDataSafe': return 'Data hafalan & halaqoh tidak berubah';
-			case 'santri.upgradeClassEffectAttendanceSafe': return 'Riwayat absensi tidak berubah';
-			case 'santri.nisExistsError': return ({required Object nis}) => 'Santri dengan NIS ${nis} sudah terdaftar di sistem.';
-			case 'santri.kelasRequired': return 'Kelas wajib dipilih';
-			case 'santri.editTitle': return 'Edit Data Santri';
-			case 'santri.nisRequired': return 'NIS wajib diisi';
-			case 'santri.nameRequired': return 'Nama wajib diisi';
-			case 'guru.title': return 'Data Guru';
-			case 'guru.searchHint': return 'Cari Guru';
-			case 'guru.showCount': return ({required Object count}) => 'Menampilkan ${count} Guru';
-			case 'guru.identitas': return 'IDENTITAS';
-			case 'guru.aksi': return 'AKSI';
-			case 'guru.filter': return 'Filter';
-			case 'guru.noAccountError': return 'Guru ini belum memiliki akun yang terhubung.';
-			case 'guru.resetPasswordTitle': return 'Reset Password';
-			case 'guru.resetPasswordConfirm': return ({required Object name}) => 'Apakah Anda yakin ingin mereset password untuk ${name}? Password akan dikembalikan ke default "generasi554".';
-			case 'guru.resetPasswordButton': return 'Ya, Reset';
-			case 'guru.resetPasswordSuccess': return 'Password berhasil direset ke "generasi554".';
-			case 'guru.emptyList': return 'Belum ada data guru';
-			case 'guru.nipExistsError': return ({required Object nip}) => 'Guru dengan NIP ${nip} sudah terdaftar di sistem.';
-			case 'guru.editTitle': return 'Edit Data Guru';
-			case 'guru.nipRequired': return 'NIP wajib diisi';
-			case 'guru.nipDigitsError': return 'NIP harus 12 atau 13 digit';
-			case 'guru.nameRequired': return 'Nama wajib diisi';
-			case 'guru.phoneDigitsError': return 'Nomor HP harus 10-13 digit (jika diisi)';
-			case 'guru.programHalaqohLabel': return 'Program Halaqoh';
-			case 'guru.chooseProgramHint': return 'Pilih Program';
-			case 'guru.programRequired': return 'Program wajib dipilih';
-			case 'halaqoh.title': return 'Data Halaqoh';
-			case 'halaqoh.searchHint': return 'Cari Halaqoh';
-			case 'halaqoh.showCount': return ({required Object count}) => 'Menampilkan ${count} Halaqoh';
-			case 'halaqoh.sort': return 'Urutkan';
-			case 'halaqoh.santriCount': return ({required Object count}) => '${count} Santri';
-			case 'halaqoh.kelasLabel': return ({required Object kelas}) => 'Kelas ${kelas}';
-			case 'halaqoh.all': return 'Semua';
-			case 'halaqoh.kelasProgramLabel': return ({required Object kelas, required Object program}) => 'Kelas ${kelas}${program}';
-			case 'halaqoh.emptyList': return 'Belum ada data halaqoh';
-			case 'targetHafalan.title': return 'Target Hafalan';
-			case 'targetHafalan.reguler': return 'REGULER';
-			case 'targetHafalan.takhassus': return 'TAKHASSUS';
-			case 'targetHafalan.infoText': return 'Atur target hafalan untuk setiap kelas, target akan diterapkan untuk seluruh santri pada kelas tersebut.';
-			case 'targetHafalan.infoTextNew': return 'Kurikulum hafalan sesuai program pesantren. Semester aktif dapat diatur di sini, sedangkan Tahun Ajaran diperbarui melalui Kenaikan Kelas.';
-			case 'targetHafalan.kelasLabel': return 'Kelas';
-			case 'targetHafalan.smp': return 'SMP';
-			case 'targetHafalan.semesterAktif': return 'Semester Aktif';
-			case 'targetHafalan.belumDitetapkan': return 'Belum ditetapkan';
-			case 'targetHafalan.semester1': return 'Semester 1';
-			case 'targetHafalan.semester2': return 'Semester 2';
-			case 'targetHafalan.periodeUTS': return 'PTS';
-			case 'targetHafalan.periodeUAS': return 'PAS';
-			case 'targetHafalan.tipeIdadTahsin': return 'I\'dad Tahsin';
-			case 'targetHafalan.tipeDauroh': return 'Dauroh';
-			case 'targetHafalan.tipeMurajaah': return 'Muraja\'ah';
-			case 'targetHafalan.tipeUAT': return 'UAT (Ujian Akhir Tahfidz)';
-			case 'targetHafalan.editPengaturan': return 'Edit Pengaturan';
-			case 'targetHafalan.sma': return 'SMA';
-			case 'targetHafalan.kelasTitleJenjang': return ({required Object kelas, required Object jenjang}) => 'Kelas ${kelas} ${jenjang}';
-			case 'targetHafalan.taSemLabel': return ({required Object ta, required Object sem}) => 'TA: ${ta} • Sem: ${sem}';
-			case 'targetHafalan.semesterNumber': return ({required Object number}) => 'SEMESTER ${number}';
-			case 'targetHafalan.tipeZiyadah': return 'Ziyadah';
-			case 'editTarget.title': return 'Pengaturan Target Kelas';
-			case 'editTarget.tahunAjaran': return 'TAHUN AJARAN';
-			case 'editTarget.semesterAktif': return 'SEMESTER AKTIF';
-			case 'editTarget.pilihSemester': return 'Pilih Semester yang Sedang Berjalan';
-			case 'editTarget.simpanPerubahan': return 'Simpan Perubahan';
-			case 'nav.dashboard': return 'Dashboard';
-			case 'nav.santri': return 'Santri';
-			case 'nav.guru': return 'Guru';
-			case 'nav.halaqoh': return 'Halaqoh';
-			case 'nav.target': return 'Target';
-			case 'nav.pengaturan': return 'Pengaturan';
-			case 'addData.title': return 'Tambah Data';
-			case 'addData.subtitle': return 'Pilih metode input data yang diinginkan';
-			case 'addData.inputManual': return 'Input Manual';
-			case 'addData.inputManualDesc': return 'Isi form data satu per satu secara detail';
-			case 'addData.uploadExcel': return 'Upload File CSV';
-			case 'addData.uploadExcelDesc': return 'Impor banyak data sekaligus dari file';
-			case 'addData.addSantriManual': return 'Tambah Santri Manual';
-			case 'addData.addGuruManual': return 'Tambah Guru Manual';
-			case 'addData.nis': return 'NIS';
-			case 'addData.nisHint': return 'Nomor Induk Santri';
-			case 'addData.nip': return 'NIP';
-			case 'addData.nipHint': return 'Nomor Induk Pengajar';
-			case 'addData.namaLengkap': return 'Nama Lengkap';
-			case 'addData.namaSantriHint': return 'Nama lengkap siswa';
-			case 'addData.namaGuruHint': return 'Nama lengkap guru';
-			case 'addData.kelas': return 'Kelas';
-			case 'addData.kelasHint': return 'Pilih Kelas';
-			case 'addData.nomorHp': return 'Nomor HP';
-			case 'addData.nomorHpHint': return 'Contoh: 08123456789';
-			case 'addData.simpan': return 'Simpan';
-			case 'addData.bulkTitle': return 'Tambah Data Massal';
-			case 'addData.bulkSubtitle': return 'Import Data secara otomatis menggunakan file excel.';
-			case 'addData.bulkTapUpload': return 'Tap untuk upload file CSV';
-			case 'addData.bulkFormat': return 'Format .csv (Maks. 5MB)';
-			case 'addData.bulkUploadButton': return 'Upload Sekarang';
-			case 'addData.bulkErrorFileRead': return 'Gagal membaca file. Coba pilih file lain.';
-			case 'addData.bulkFileReady': return ({required Object name}) => 'File siap diproses: ${name}';
-			case 'addData.bulkStatusReading': return 'Membaca file...';
-			case 'addData.bulkErrorFileEmpty': return 'File kosong atau tidak memiliki baris data!';
-			case 'addData.bulkErrorNoValidRows': return 'Tidak ada baris data yang valid untuk diunggah!';
-			case 'addData.bulkStatusProcessing': return ({required Object count}) => 'Memproses ${count} baris...';
-			case 'addData.bulkStatusSaving': return ({required Object current, required Object total}) => 'Menyimpan ${current} / ${total} ke server...';
-			case 'addData.bulkFinishedTitle': return 'Selesai!';
-			case 'addData.bulkSuccess': return 'Sukses';
-			case 'addData.bulkFailed': return 'Gagal';
-			case 'addData.bulkGuruFailNote': return 'Catatan: Data gagal disimpan karena Nomor Induk Pegawai (NIP) telah terdaftar di sistem.';
-			case 'addData.bulkSantriFailNote': return 'Catatan: Data gagal disimpan karena Nomor Induk Siswa (NIS) telah terdaftar di sistem.';
-			case 'addHalaqoh.title': return 'Tambah Halaqoh Baru';
-			case 'addHalaqoh.namaHalaqoh': return 'Nama Halaqoh';
-			case 'addHalaqoh.namaHalaqohHint': return 'Contoh: Halaqoh 7A';
-			case 'addHalaqoh.kelas': return 'Kelas';
-			case 'addHalaqoh.kelasHint': return 'Kelas';
-			case 'addHalaqoh.program': return 'Program';
-			case 'addHalaqoh.programHint': return 'Program';
-			case 'addHalaqoh.pengampu': return 'Pengampu (Guru)';
-			case 'addHalaqoh.pengampuHint': return 'Cari nama pengampu...';
-			case 'addHalaqoh.daftarSantri': return 'Daftar Santri';
-			case 'addHalaqoh.tambahSantri': return '+ Tambah Santri';
-			case 'addHalaqoh.nis': return 'NIS';
-			case 'addHalaqoh.namaSantri': return 'NAMA SANTRI';
-			case 'addHalaqoh.aksi': return 'AKSI';
-			case 'addHalaqoh.totalTerpilih': return ({required Object count}) => 'Total: ${count} Santri terpilih';
-			case 'addHalaqoh.simpanHalaqoh': return 'SIMPAN HALAQOH';
-			case 'addHalaqoh.maxSantriReached': return ({required Object max}) => 'Halaqoh sudah mencapai batas maksimum ${max} santri.';
-			case 'addHalaqoh.deleteSantriTitle': return 'Hapus Santri?';
-			case 'addHalaqoh.deleteSantriMessage': return 'Apakah Anda yakin ingin menghapus santri ini dari halaqoh?';
-			case 'addHalaqoh.validationEmptyFields': return 'Lengkapi nama dan pengampu halaqoh';
-			case 'addHalaqoh.guruFilteredNotice': return ({required Object count}) => '* ${count} guru disembunyikan karena telah mengampu halaqoh lain.';
-			case 'addHalaqoh.santriLimitCounter': return ({required Object count, required Object max}) => '${count}/${max} santri';
-			case 'selectSantri.title': return 'Pilih Santri';
-			case 'selectSantri.searchHint': return 'Cari nama atau NIS santri...';
-			case 'selectSantri.filter': return 'FILTER';
-			case 'selectSantri.countLabel': return ({required Object count}) => '${count} Santri';
-			case 'selectSantri.nis': return 'NIS';
-			case 'selectSantri.nama': return 'NAMA';
-			case 'selectSantri.kelas': return 'KELAS';
-			case 'selectSantri.tambahkanButton': return ({required Object count}) => 'TAMBAHKAN (${count}) SANTRI';
-			case 'selectSantri.allClasses': return 'Semua Kelas';
-			case 'selectSantri.allPrograms': return 'Semua Program';
-			case 'selectSantri.maxSantriNotice': return ({required Object max}) => 'Maksimal ${max} santri per halaqoh. Hapus salah satu santri sebelum menambah yang baru.';
-			case 'selectSantri.assignedElsewhereNotice': return ({required Object count}) => '(${count} sudah di halaqoh lain)';
-			case 'selectSantri.slotLimitCounter': return ({required Object count, required Object max}) => '${count}/${max} santri';
-			case 'selectSantri.emptyList': return 'Tidak ada santri';
 			case 'guruDashboard.greeting': return 'AHLAN WA SAHLAN';
 			case 'guruDashboard.subtitle': return 'Awali Halaqoh Dengan Doa Bersama Agar Selalu Diberkahi';
 			case 'guruDashboard.capaianHariIni': return 'Capaian hari ini';
@@ -1837,6 +1249,8 @@ extension on TranslationsId {
 			case 'absensi.mulaiAbsensi.maghrib': return 'Maghrib';
 			case 'absensi.mulaiAbsensi.manualAttendance': return 'Absensi Manual';
 			case 'absensi.mulaiAbsensi.markAllPresent': return 'Tandai Semua Hadir';
+			case 'absensi.mulaiAbsensi.pilihTanggalHint': return 'Ketuk untuk memilih tanggal';
+			case 'absensi.mulaiAbsensi.tanggalTerkunciReguler': return 'Terkunci untuk hari ini (Program Reguler)';
 			case 'riwayatAbsensi.title': return 'Riwayat Absensi';
 			case 'riwayatAbsensi.ringkasanKehadiran': return 'Ringkasan Kehadiran';
 			case 'riwayatAbsensi.halaqohKelas': return ({required Object halaqoh, required Object kelas}) => 'Halaqoh ${halaqoh} - Kelas ${kelas}';
@@ -2195,10 +1609,6 @@ extension on TranslationsId {
 			case 'dialogs.deleteAccountMessage': return 'Tindakan ini akan menghapus akun login dan profil Anda secara permanen dari server. Anda tidak akan dapat masuk kembali ke aplikasi MyHalaqoh.\n\nApakah Anda yakin ingin menghapus akun?';
 			case 'dialogs.deleteAccountWarning': return 'Aksi ini permanen dan tidak dapat dibatalkan.';
 			case 'dialogs.deleteAccountConfirm': return 'Hapus Akun';
-			case 'masterDataSettings.title': return 'Pengaturan';
-			case 'masterDataSettings.tentangAplikasi': return 'Tentang Aplikasi';
-			case 'masterDataSettings.keluar': return 'Keluar';
-			case 'masterDataSettings.appVersion': return 'Versi {version}';
 			case 'tentangAplikasiScreen.title': return 'Tentang Aplikasi';
 			case 'tentangAplikasiScreen.appName': return 'MyHalaqoh';
 			case 'tentangAplikasiScreen.tagline': return 'Platform Digital Manajemen Halaqoh';
@@ -2378,72 +1788,6 @@ extension on TranslationsId {
 			case 'laporanConfig.pdf.statusLegenda': return 'H = Hadir  |  S = Sakit  |  I = Izin  |  A = Alfa';
 			case 'laporanConfig.pdf.predikatLegenda': return 'Mumtaz: 85 - 100  |  Jayyid: 70 - 84  |  Maqbul: < 70';
 			case 'laporanConfig.pdf.pekanShort': return ({required Object index}) => 'Pekan ke-${index}';
-			case 'kelasProgram.title': return 'Kelola Kelas & Program';
-			case 'kelasProgram.kelasTab': return 'Kelas';
-			case 'kelasProgram.programTab': return 'Program';
-			case 'kelasProgram.belumAdaKelas': return 'Belum ada data kelas';
-			case 'kelasProgram.kelasNama': return ({required Object nama}) => 'Kelas ${nama}';
-			case 'kelasProgram.urutanPromosi': return ({required Object urutan, required Object nextKelas}) => 'Urutan: ${urutan} | Promosi ke: ${nextKelas}';
-			case 'kelasProgram.lulusAlumni': return 'Lulus (Alumni)';
-			case 'kelasProgram.belumAdaProgram': return 'Belum ada data program';
-			case 'kelasProgram.programId': return ({required Object id}) => 'ID: ${id}';
-			case 'kelasProgram.tambahKelas': return 'Tambah Kelas';
-			case 'kelasProgram.editKelas': return 'Edit Kelas';
-			case 'kelasProgram.namaKelas': return 'Nama Kelas';
-			case 'kelasProgram.namaKelasHint': return 'e.g. 7, 8, atau A, B';
-			case 'kelasProgram.namaKelasRequired': return 'Nama kelas harus diisi';
-			case 'kelasProgram.urutanKelas': return 'Urutan Kelas';
-			case 'kelasProgram.urutanKelasHint': return 'e.g. Angka urutan kelas untuk promosi';
-			case 'kelasProgram.urutanRequired': return 'Urutan harus diisi';
-			case 'kelasProgram.urutanNumeric': return 'Urutan harus berupa angka';
-			case 'kelasProgram.kelasSelanjutnya': return 'Kelas Selanjutnya';
-			case 'kelasProgram.pilihKelasSelanjutnya': return 'Pilih Kelas Selanjutnya';
-			case 'kelasProgram.batal': return 'Batal';
-			case 'kelasProgram.simpan': return 'Simpan';
-			case 'kelasProgram.gagalMenyimpan': return ({required Object error}) => 'Gagal menyimpan: ${error}';
-			case 'kelasProgram.hapusKelas': return 'Hapus Kelas';
-			case 'kelasProgram.hapusKelasConfirm': return ({required Object nama}) => 'Apakah Anda yakin ingin menghapus Kelas ${nama}? Tindakan ini tidak dapat dibatalkan.';
-			case 'kelasProgram.hapus': return 'Hapus';
-			case 'kelasProgram.gagalMenghapusKelas': return 'Gagal menghapus kelas';
-			case 'kelasProgram.tambahProgram': return 'Tambah Program';
-			case 'kelasProgram.editProgram': return 'Edit Program';
-			case 'kelasProgram.kodeProgram': return 'Kode Program';
-			case 'kelasProgram.kodeProgramHint': return 'e.g. R, T, atau TH';
-			case 'kelasProgram.kodeProgramRequired': return 'Kode program harus diisi';
-			case 'kelasProgram.namaProgram': return 'Nama Program';
-			case 'kelasProgram.namaProgramHint': return 'e.g. Reguler, Takhassus, atau Tahfidz';
-			case 'kelasProgram.namaProgramRequired': return 'Nama program harus diisi';
-			case 'kelasProgram.hapusProgram': return 'Hapus Program';
-			case 'kelasProgram.hapusProgramConfirm': return ({required Object nama, required Object id}) => 'Apakah Anda yakin ingin menghapus program "${nama}" (${id})? Tindakan ini tidak dapat dibatalkan.';
-			case 'kelasProgram.gagalMenghapusProgram': return 'Gagal menghapus program';
-			case 'kelasProgram.aturKelasProgram': return 'Atur kelas & program';
-			case 'superAdmin.pickerTitle': return 'Pilih Mode Akses';
-			case 'superAdmin.pickerSubtitle': return 'Masuk sebagai';
-			case 'superAdmin.accessAsAdmin': return 'Akses sebagai Admin';
-			case 'superAdmin.accessAsAdminDesc': return 'Kelola guru, santri, halaqoh, dan target hafalan';
-			case 'superAdmin.accessAsGuru': return 'Akses sebagai Guru';
-			case 'superAdmin.accessAsGuruDesc': return 'Pilih guru dan masuk ke fitur absensi & hafalan';
-			case 'superAdmin.accessAsWali': return 'Akses sebagai Wali Santri';
-			case 'superAdmin.accessAsWaliDesc': return 'Pilih santri dan lihat progress & absensi mereka';
-			case 'superAdmin.viewActivityLog': return 'Lihat Log Aktivitas';
-			case 'superAdmin.modeLabel': return ({required Object role, required Object name}) => 'Mode ${role}: ${name}';
-			case 'superAdmin.exitMode': return 'Keluar';
-			case 'superAdmin.exitModeTooltip': return 'Keluar dari mode impersonasi';
-			case 'superAdmin.guruPickerTitle': return 'Pilih Guru';
-			case 'superAdmin.santriPickerTitle': return 'Pilih Santri';
-			case 'superAdmin.searchGuru': return 'Cari guru...';
-			case 'superAdmin.searchSantri': return 'Cari santri...';
-			case 'activityLog.title': return 'Log Aktivitas';
-			case 'activityLog.filterRole': return 'Filter Role';
-			case 'activityLog.filterModule': return 'Filter Modul';
-			case 'activityLog.filterAction': return 'Filter Aksi';
-			case 'activityLog.filterDateFrom': return 'Dari Tanggal';
-			case 'activityLog.filterDateTo': return 'Sampai Tanggal';
-			case 'activityLog.allRoles': return 'Semua Role';
-			case 'activityLog.allModules': return 'Semua Modul';
-			case 'activityLog.allActions': return 'Semua Aksi';
-			case 'activityLog.empty': return 'Belum ada log aktivitas';
-			case 'activityLog.resetFilter': return 'Reset Filter';
 			case 'feedback.title': return 'Kirim Masukan';
 			case 'feedback.subtitle': return 'Bantu kami mengembangkan MyHalaqoh dengan memberikan masukan atau melaporkan kendala.';
 			case 'feedback.kategori': return 'Kategori';

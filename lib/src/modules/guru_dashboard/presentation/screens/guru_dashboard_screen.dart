@@ -241,6 +241,72 @@ class _GuruDashboardScreenState extends State<GuruDashboardScreen> {
                 ),
               SizedBox(height: 16.h),
 
+              // ── Badal Mode Banner ──────────────────────────────────
+              if (ActiveSessionHelper.isBadalActive(context)) ...[
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                    decoration: BoxDecoration(
+                      color: colors.warning.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(16.r),
+                      border: Border.all(
+                        color: colors.warning.withValues(alpha: 0.35),
+                        width: 1.2,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 38.w,
+                          height: 38.w,
+                          decoration: BoxDecoration(
+                            color: colors.warning.withValues(alpha: 0.2),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.swap_horiz_rounded,
+                            color: isDark ? Colors.amber[300] : const Color(0xFFB45309),
+                            size: 20.sp,
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'MODE GURU BADAL',
+                                style: TextStyle(
+                                  fontSize: 10.5.sp,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.5,
+                                  color: isDark ? Colors.amber[300] : const Color(0xFFB45309),
+                                  fontFamily: 'Poppins',
+                                ),
+                              ),
+                              SizedBox(height: 2.h),
+                              Text(
+                                'Membadali halaqoh Ustadz ${myGuru?.nama ?? 'Guru'} ($halaqohName)',
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.textPrimary,
+                                  fontFamily: 'Poppins',
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+              ],
+
               // ── 2. Action Bar (4 Columns: Absensi, Setoran, Halaqoh, Sertifikasi) ─
               DashboardActionBar(
                 onAbsensiTap: () => widget.onNavigateToTab?.call(2),

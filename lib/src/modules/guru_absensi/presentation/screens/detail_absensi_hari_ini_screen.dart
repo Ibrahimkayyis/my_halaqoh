@@ -293,10 +293,24 @@ class _DetailAbsensiHariIniScreenState extends State<DetailAbsensiHariIniScreen>
         ? _existingSession!.id
         : '${_myHalaqoh!.id}_${dateOnly.millisecondsSinceEpoch}_$_currentSesi';
 
+    final isBadalSession = ActiveSessionHelper.isBadalActive(context);
+    final actualUser = ActiveSessionHelper.getActualBadalUser(context);
+
+    final isBadal = isBadalSession || (_isEditing && _existingSession!.isBadal);
+    final badalGuruId = isBadalSession
+        ? actualUser?.linkedDocId
+        : (_isEditing ? _existingSession!.badalGuruId : null);
+    final badalGuruNama = isBadalSession
+        ? actualUser?.displayName
+        : (_isEditing ? _existingSession!.badalGuruNama : null);
+
     final model = AbsensiModel(
       id: docId,
       halaqohId: _myHalaqoh!.id,
       guruId: _guruId,
+      isBadal: isBadal,
+      badalGuruId: badalGuruId,
+      badalGuruNama: badalGuruNama,
       tanggal: dateOnly,
       sesi: _currentSesi,
       records: records,

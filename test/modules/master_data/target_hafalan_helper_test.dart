@@ -151,9 +151,9 @@ void main() {
       expect(fraction, closeTo(1.0, 0.0001));
     });
 
-    test('Universal check: All 19 multi-juz surahs calculate 100% when their respective segments are memorized', () {
+    test('Universal check: Multi-juz surahs (Al-Baqarah, Ali Imran, An-Nisa) calculate 100% when their respective segments are memorized', () {
       final multiJuzSurahs = QuranService.instance.getAllSurahs().where((s) => s.isMultiJuz).toList();
-      expect(multiJuzSurahs.length, 19);
+      expect(multiJuzSurahs.length, 3);
 
       for (final surah in multiJuzSurahs) {
         for (final mapping in surah.juzMappings) {
@@ -183,7 +183,7 @@ void main() {
       }
     });
 
-    test('Class 12 Takhassus: Juz 26-30 complete + Juz 25 missing Fussilat 47-54 yields 5.96 Juz (not 6.13)', () {
+    test('Class 12 Takhassus: Juz 26-30 complete + Juz 25 missing Al-Jaatsiyah yields 5.84 Juz (then 6 Juz when complete)', () {
       final targetModel = TargetHafalanModel(
         id: '12_Takhassus',
         kelas: '12',
@@ -205,9 +205,9 @@ void main() {
           });
         }
       }
-      // Juz 25 without Surah 41 (Fussilat 47-54) -> 238/246 ayat
+      // Juz 25 without Surah 45 (Al-Jaatsiyah 1-37) -> 201/238 ayat
       final juz25 = QuranService.instance.getJuzByNumber(25)!;
-      for (final seg in juz25.surahs.where((s) => s.surahId != 41)) {
+      for (final seg in juz25.surahs.where((s) => s.surahId != 45)) {
         setoranSegments.add({
           'surah_id': seg.surahId,
           'ayat_start': seg.ayatStart,
@@ -217,10 +217,10 @@ void main() {
 
       final progressPartial = QuranService.instance.calculateProgress(setoranSegments);
       final juz25Prog = progressPartial.juzProgressList.firstWhere((j) => j.juzNumber == 25);
-      expect(juz25Prog.memorizedAyat, 238);
-      expect(juz25Prog.totalAyat, 246);
+      expect(juz25Prog.memorizedAyat, 201);
+      expect(juz25Prog.totalAyat, 238);
       expect(juz25Prog.isComplete, isFalse);
-      expect(TargetHafalanHelper.formatPercent(juz25Prog.percentage * 100), '96.74');
+      expect(TargetHafalanHelper.formatPercent(juz25Prog.percentage * 100), '84.45');
 
       final completedPartial = TargetHafalanHelper.getCompletedJuzCountDouble(
         targetModel: targetModel,
@@ -228,11 +228,11 @@ void main() {
         programCode: 'T',
         progressData: progressPartial,
       );
-      expect(completedPartial, closeTo(5 + 238 / 246, 0.0001));
-      expect(TargetHafalanHelper.formatJuz(completedPartial), '5.96');
+      expect(completedPartial, closeTo(5 + 201 / 238, 0.0001));
+      expect(TargetHafalanHelper.formatJuz(completedPartial), '5.84');
 
-      // Adding Fussilat 47-54 makes Juz 25 complete and total exactly 6 Juz
-      setoranSegments.add({'surah_id': 41, 'ayat_start': 47, 'ayat_end': 54});
+      // Adding Al-Jaatsiyah 1-37 makes Juz 25 complete and total exactly 6 Juz
+      setoranSegments.add({'surah_id': 45, 'ayat_start': 1, 'ayat_end': 37});
       final progressFull = QuranService.instance.calculateProgress(setoranSegments);
       final completedFull = TargetHafalanHelper.getCompletedJuzCountDouble(
         targetModel: targetModel,

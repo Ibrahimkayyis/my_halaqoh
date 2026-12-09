@@ -53,10 +53,15 @@ android {
         release {
             val releaseConfig = signingConfigs.findByName("release")
             val releaseStoreFile = releaseConfig?.storeFile
+            val isReleaseTask = gradle.startParameter.taskNames.any {
+                it.contains("Release", ignoreCase = true)
+            }
             if (releaseStoreFile != null && releaseStoreFile.exists()) {
                 signingConfig = releaseConfig
-            } else {
-                signingConfig = signingConfigs.getByName("debug")
+            } else if (isReleaseTask) {
+                throw GradleException(
+                    "Release keystore is missing! Configure android/key.properties and keystore file before building a release artifact."
+                )
             }
         }
     }

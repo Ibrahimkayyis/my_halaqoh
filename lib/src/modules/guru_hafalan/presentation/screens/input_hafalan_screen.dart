@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:my_halaqoh/gen/i18n/translations.g.dart';
+import 'package:my_halaqoh/src/core/helpers/active_session_helper.dart';
 import 'package:my_halaqoh/src/core/theme/app_colors.dart';
 import 'package:my_halaqoh/src/core/widget/widgets.dart';
 
@@ -886,12 +887,24 @@ class _InputHafalanScreenState extends State<InputHafalanScreen>
                             : null,
                       );
                       if (confirmed && context.mounted) {
+                        final isBadalSession = ActiveSessionHelper.isBadalActive(context);
+                        final actualUser = ActiveSessionHelper.getActualBadalUser(context);
+
                         final models = _selectedSurahs.map((sel) {
                           final typeStr = _tabController.index == 0 ? 'Ziyadah' : 'Murajaah';
                           final ayatStart = int.tryParse(sel.ayatAwalController.text) ?? 1;
                           final originalCreatedAt = _isEditMode
                               ? widget.editRecords!.first.createdAt
                               : DateTime.now();
+                          final isBadal = isBadalSession ||
+                              (_isEditMode && (widget.editRecords!.firstOrNull?.isBadal ?? false));
+                          final badalGuruId = isBadalSession
+                              ? actualUser?.linkedDocId
+                              : (_isEditMode ? widget.editRecords!.firstOrNull?.badalGuruId : null);
+                          final badalGuruNama = isBadalSession
+                              ? actualUser?.displayName
+                              : (_isEditMode ? widget.editRecords!.firstOrNull?.badalGuruNama : null);
+
                           return HafalanSantriModel(
                             id: DateTime.now().microsecondsSinceEpoch.toString() + sel.surah.id.toString(),
                             santriId: widget.santriId,
@@ -908,6 +921,9 @@ class _InputHafalanScreenState extends State<InputHafalanScreen>
                             nilaiTajwid: tajwidVal!,
                             createdAt: originalCreatedAt,
                             isSynced: false,
+                            isBadal: isBadal,
+                            badalGuruId: badalGuruId,
+                            badalGuruNama: badalGuruNama,
                           );
                         }).toList();
                         if (_isEditMode) {

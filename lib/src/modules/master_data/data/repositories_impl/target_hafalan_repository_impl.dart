@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
-import 'package:my_halaqoh/src/core/services/activity_log_service.dart';
 import 'package:my_halaqoh/src/modules/master_data/data/datasources/local/master_data_local_datasource.dart';
 import 'package:my_halaqoh/src/modules/master_data/data/datasources/remote/source/abstract/target_hafalan_remote_datasource.dart';
 import 'package:my_halaqoh/src/modules/master_data/domain/models/target_hafalan_model.dart';
@@ -10,9 +9,8 @@ import 'package:my_halaqoh/src/modules/master_data/domain/repositories/target_ha
 class TargetHafalanRepositoryImpl implements TargetHafalanRepository {
   final TargetHafalanRemoteDataSource _remote;
   final MasterDataLocalDataSource _local;
-  final ActivityLogService _activityLog;
 
-  TargetHafalanRepositoryImpl(this._remote, this._local, this._activityLog);
+  TargetHafalanRepositoryImpl(this._remote, this._local);
 
   @override
   Stream<List<TargetHafalanModel>> watchAll() async* {
@@ -63,40 +61,6 @@ class TargetHafalanRepositoryImpl implements TargetHafalanRepository {
       final found = cached.where((t) => t.kelas == kelas && t.program == program).firstOrNull;
       if (found != null) return Right(found);
       return Left('Gagal memuat target hafalan: $e');
-    }
-  }
-
-  @override
-  Future<Either<String, void>> save(TargetHafalanModel model) async {
-    try {
-      await _remote.save(model);
-      await _local.putTargetHafalan(model);
-      unawaited(_activityLog.log(
-        action: 'update',
-        module: 'target_hafalan',
-        entityId: model.id,
-        description: 'Menyimpan target hafalan kelas ${model.kelas} ${model.program}',
-      ));
-      return const Right(null);
-    } catch (e) {
-      return Left('Gagal menyimpan target hafalan: $e');
-    }
-  }
-
-  @override
-  Future<Either<String, void>> delete(String id) async {
-    try {
-      await _remote.delete(id);
-      await _local.deleteTargetHafalan(id);
-      unawaited(_activityLog.log(
-        action: 'delete',
-        module: 'target_hafalan',
-        entityId: id,
-        description: 'Menghapus target hafalan dengan ID: $id',
-      ));
-      return const Right(null);
-    } catch (e) {
-      return Left('Gagal menghapus target hafalan: $e');
     }
   }
 }

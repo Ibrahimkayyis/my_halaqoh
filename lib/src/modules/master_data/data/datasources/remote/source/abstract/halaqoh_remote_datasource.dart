@@ -10,13 +10,4 @@ abstract class HalaqohRemoteDataSource {
 
   /// Fetch a single halaqoh by document ID.
   Future<HalaqohModel?> getById(String id);
-
-  /// Add a new halaqoh. Returns the created document ID.
-  Future<String> add(HalaqohModel model);
-
-  /// Update an existing halaqoh.
-  Future<void> update(HalaqohModel model);
-
-  /// Delete a halaqoh by document ID.
-  Future<void> delete(String id);
 }

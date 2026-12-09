@@ -17,8 +17,12 @@ class SantriExtraTargetRemoteDataSourceImpl
     return _doc(santriId).snapshots().map((snap) {
       if (!snap.exists || snap.data() == null) return <int>[];
       final raw = snap.data()!['extraJuz'];
-      if (raw == null) return <int>[];
-      return List<int>.from(raw as List);
+      if (raw is! List) return <int>[];
+      return raw
+          .whereType<num>()
+          .map((e) => e.toInt())
+          .where((j) => j >= 1 && j <= 30)
+          .toList();
     });
   }
 

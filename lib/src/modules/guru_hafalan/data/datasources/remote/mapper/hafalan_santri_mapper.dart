@@ -20,6 +20,9 @@ class HafalanSantriMapper {
       nilaiTajwid: data['nilaiTajwid'] as int? ?? 0,
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       isSynced: true, // Data from Firestore is by definition synced
+      isBadal: data['isBadal'] as bool? ?? false,
+      badalGuruId: data['badalGuruId'] as String?,
+      badalGuruNama: data['badalGuruNama'] as String?,
       // CRITICAL: notifiedAt is a Firestore Timestamp set by Cloud Function.
       // Must be explicitly cast — json_serializable cannot handle Timestamp
       // automatically and will throw a type-casting crash otherwise.
@@ -47,6 +50,9 @@ class HafalanSantriMapper {
       'nilaiTajwid': model.nilaiTajwid,
       'createdAt': Timestamp.fromDate(model.createdAt),
       'isSynced': true, // Always true — data going to Firestore is synced by definition
+      'isBadal': model.isBadal,
+      if (model.badalGuruId != null) 'badalGuruId': model.badalGuruId,
+      if (model.badalGuruNama != null) 'badalGuruNama': model.badalGuruNama,
     };
   }
 }

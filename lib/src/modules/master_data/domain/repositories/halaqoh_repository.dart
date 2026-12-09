@@ -5,7 +5,4 @@ abstract class HalaqohRepository {
   Stream<List<HalaqohModel>> watchAll();
   Future<Either<String, List<HalaqohModel>>> getAll();
   Future<Either<String, HalaqohModel>> getById(String id);
-  Future<Either<String, String>> add(HalaqohModel model);
-  Future<Either<String, void>> update(HalaqohModel model);
-  Future<Either<String, void>> delete(String id);
 }

@@ -21,6 +21,10 @@ abstract class HafalanSantriModel with _$HafalanSantriModel {
     required int nilaiTajwid,
     required DateTime createdAt,
     @Default(false) bool isSynced,
+    // Badal metadata: set if recorded by a substitute teacher
+    @Default(false) bool isBadal,
+    String? badalGuruId,
+    String? badalGuruNama,
     // Server-only field: written by sendHafalanNotification Cloud Function
     // after FCM dispatch. NEVER set by the client.
     @JsonKey(name: 'notifiedAt') DateTime? notifiedAt,

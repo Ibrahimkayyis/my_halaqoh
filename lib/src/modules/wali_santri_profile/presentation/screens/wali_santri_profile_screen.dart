@@ -275,19 +275,10 @@ class _WaliSantriProfileScreenState extends State<WaliSantriProfileScreen> {
     String santriName = '';
     String nis = '';
 
-    final realRole = authState.maybeWhen(
-      authenticated: (user) => user.role,
-      orElse: () => null,
-    );
-    final activeRole = ActiveSessionHelper.getActiveRole(context);
-    final isImpersonation = realRole == 'super_admin' && activeRole != 'super_admin';
-
     authState.maybeWhen(
       authenticated: (userMeta) {
-        if (!isImpersonation) {
-          santriName = userMeta.displayName;
-          nis = userMeta.identifier;
-        }
+        santriName = userMeta.displayName;
+        nis = userMeta.identifier;
       },
       orElse: () {},
     );

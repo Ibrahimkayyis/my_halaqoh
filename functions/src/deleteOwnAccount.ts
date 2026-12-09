@@ -2,18 +2,16 @@ import { onCall, HttpsError } from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 
 /**
- * Callable Cloud Function allowing an authenticated user (Guru or Santri/Wali Santri)
+ * Callable Cloud Function allowing an authenticated regular Guru or Santri/Wali Santri
  * to delete their own account.
  *
- * Operations performed:
- * 1. Checks if the caller is authenticated.
- * 2. Fetches user metadata from `/users/{uid}`.
- * 3. Prevents `super_admin` from being deleted via this endpoint.
- * 4. Unlinks `authUid` and removes FCM tokens from `/guru` or `/santri`.
- * 5. Deletes `/users/{uid}` document.
- * 6. Deletes the Firebase Auth user record via Admin SDK (bypassing `requires-recent-login`).
+ * Security invariants:
+ * - Blocks super_admin, admin, and shared Guru Badal (isBadal === true) from self-deletion.
+ * - Unlinks authUid and fcmToken from /guru and /santri.
+ * - Recursively deletes /users/{uid}/devices/* and /users/{uid}.
+ * - Revokes refresh tokens before deleting the Firebase Auth user.
  */
-export const deleteOwnAccount = onCall(async (request) => {
+export const deleteOwnAccount = onCall({ region: "us-central1" }, async (request) => {
     if (!request.auth || !request.auth.uid) {
         throw new HttpsError("unauthenticated", "Endpoint ini mensyaratkan autentikasi.");
     }
@@ -30,18 +28,27 @@ export const deleteOwnAccount = onCall(async (request) => {
             const role = userData?.role;
             const linkedDocId = userData?.linkedDocId;
 
-            // Protect super_admin from accidental self-deletion
-            if (role === "super_admin") {
-                throw new HttpsError("permission-denied", "Akun Super Admin tidak dapat dihapus melalui fitur ini.");
+            // Block super_admin, admin, and shared Guru Badal accounts from self-deletion
+            if (role === "super_admin" || role === "admin" || userData?.isBadal === true) {
+                throw new HttpsError(
+                    "permission-denied",
+                    "Akun ini tidak dapat dihapus melalui fitur hapus akun mandiri."
+                );
             }
 
             const batch = db.batch();
 
             // Unlink from guru if applicable
-            if (role === "guru" && linkedDocId) {
+            if (role === "guru" && typeof linkedDocId === "string" && linkedDocId && !linkedDocId.includes("/")) {
                 const guruRef = db.collection("guru").doc(linkedDocId);
                 const guruDoc = await guruRef.get();
                 if (guruDoc.exists) {
+                    if (guruDoc.data()?.isBadal === true) {
+                        throw new HttpsError(
+                            "permission-denied",
+                            "Akun Guru Badal tidak dapat dihapus melalui fitur hapus akun mandiri."
+                        );
+                    }
                     batch.update(guruRef, {
                         authUid: null,
                         fcmToken: null,
@@ -50,8 +57,13 @@ export const deleteOwnAccount = onCall(async (request) => {
                 }
             }
 
-            // Unlink from santri if applicable (santri or wali_santri)
-            if ((role === "santri" || role === "wali_santri") && linkedDocId) {
+            // Unlink from santri if applicable
+            if (
+                (role === "santri" || role === "wali_santri") &&
+                typeof linkedDocId === "string" &&
+                linkedDocId &&
+                !linkedDocId.includes("/")
+            ) {
                 const santriRef = db.collection("santri").doc(linkedDocId);
                 const santriDoc = await santriRef.get();
                 if (santriDoc.exists) {
@@ -63,7 +75,7 @@ export const deleteOwnAccount = onCall(async (request) => {
                 }
             }
 
-            // Also check for any matching records in guru/santri where authUid == uid
+            // Safety sweep by authUid
             const guruMatches = await db.collection("guru").where("authUid", "==", uid).get();
             for (const doc of guruMatches.docs) {
                 batch.update(doc.ref, {
@@ -82,22 +94,26 @@ export const deleteOwnAccount = onCall(async (request) => {
                 });
             }
 
-            // Delete /users/{uid} document
+            // Delete /users/{uid}/devices/* subcollection docs + /users/{uid}
+            const devicesSnap = await userDocRef.collection("devices").get();
+            for (const devDoc of devicesSnap.docs) {
+                batch.delete(devDoc.ref);
+            }
             batch.delete(userDocRef);
 
             await batch.commit();
         }
 
-        // Delete from Firebase Auth
+        // Revoke tokens & delete from Firebase Auth
         try {
+            await admin.auth().revokeRefreshTokens(uid);
             await admin.auth().deleteUser(uid);
         } catch (authErr: any) {
-            // If already deleted or user-not-found, proceed normally
             if (authErr.code !== "auth/user-not-found") {
                 console.error(`Error deleting Auth user ${uid}:`, authErr);
                 throw new HttpsError(
                     "internal",
-                    "Gagal menghapus akun: gagal menghapus kredensial login.",
+                    "Gagal menghapus akun: gagal menghapus kredensial login."
                 );
             }
         }

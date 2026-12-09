@@ -179,12 +179,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     switch (role) {
       case 'guru':
         return 1;
-      case 'admin':
-        return 2;
       case 'santri':
         return 3;
       default:
-        return 2;
+        return 1;
     }
   }
 

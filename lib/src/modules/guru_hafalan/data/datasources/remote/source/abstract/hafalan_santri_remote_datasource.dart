@@ -8,6 +8,9 @@ abstract class HafalanSantriRemoteDataSource {
   /// Used to seed the local Hive cache after a fresh install / Hive wipe.
   Future<List<HafalanSantriModel>> fetchBySantriId(String santriId);
 
+  /// Fetch ALL hafalan records for a specific halaqoh from Firestore in one shot.
+  Future<List<HafalanSantriModel>> fetchByHalaqoh(String halaqohId);
+
   /// Watch hafalan records for a specific halaqoh in Firestore.
   Stream<List<HafalanSantriModel>> watchByHalaqoh(String halaqohId);
 

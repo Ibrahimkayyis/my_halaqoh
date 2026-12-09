@@ -14,12 +14,12 @@ class ProgressHafalanCubit extends Cubit<ProgressHafalanState> {
 
   ProgressHafalanCubit(this._repository) : super(const ProgressHafalanState.initial());
 
-  void watchProgress(String santriId) {
+  void watchProgress(String santriId, {bool forceRefresh = false}) {
     emit(const ProgressHafalanState.loading());
     _subscription?.cancel();
     
     _subscription = _repository.watchAllZiyadahBySantriId(santriId).listen(
-      (ziyadahList) {
+      (ziyadahList) async {
         // Convert HafalanSantriModel Ziyadah list to list of segments
         final segments = ziyadahList.map((item) {
           return {
@@ -29,16 +29,29 @@ class ProgressHafalanCubit extends Cubit<ProgressHafalanState> {
           };
         }).toList();
 
-        // QuranService natively merges overlapping segments and calculates detailed precise percentages
-        final progress = QuranService.instance.calculateProgress(segments);
-        emit(ProgressHafalanState.loaded(progress));
+        // QuranService natively merges overlapping segments with cache & async isolate optimization
+        final progress = await QuranService.instance.calculateProgressAsync(segments);
+        if (!isClosed) {
+          emit(ProgressHafalanState.loaded(progress));
+        }
       },
-      onError: (e) => emit(ProgressHafalanState.error(e.toString())),
+      onError: (e) {
+        if (!isClosed) {
+          emit(ProgressHafalanState.error(e.toString()));
+        }
+      },
     );
 
-    // Non-blocking fetch: ensure local cache has all latest records from Firestore.
-    // The stream listener above will automatically receive the newly seeded data.
-    _repository.forceRefreshFromRemote(santriId);
+    if (forceRefresh) {
+      _repository.forceRefreshFromRemote(santriId);
+    } else {
+      // Non-blocking seed: only fetch from remote if Hive has zero records for this santri.
+      _repository.seedFromRemoteIfEmpty(santriId);
+    }
+  }
+
+  Future<void> refresh(String santriId) async {
+    await _repository.forceRefreshFromRemote(santriId);
   }
 
   @override

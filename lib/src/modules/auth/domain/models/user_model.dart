@@ -25,6 +25,13 @@ abstract class UserModel with _$UserModel {
     /// Reference to their actual document ID in /guru or /santri collection
     /// If role is admin, this might just be "SYSTEM"
     required String linkedDocId,
+
+    /// Whether this user account is a dedicated substitute teacher (Guru Badal)
+    @Default(false) bool isBadal,
+
+    /// Reference to the parent teacher ID if this badal account was generated
+    /// from an existing registered teacher.
+    String? parentGuruId,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>

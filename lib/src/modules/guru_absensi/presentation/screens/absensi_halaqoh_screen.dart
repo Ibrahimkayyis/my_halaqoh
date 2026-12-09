@@ -215,133 +215,136 @@ class _AbsensiHalaqohScreenState extends State<AbsensiHalaqohScreen> {
 
           return Scaffold(
             backgroundColor: colors.background,
-            floatingActionButtonLocation: ExpandableFabMenu.location,
-            floatingActionButton: ExpandableFabMenu(
-              items: [
-                ExpandableFabItem(
-                  icon: Icons.info_outline,
-                  label: 'Lihat Keterangan',
-                  onTap: () {
-                    _showKeteranganDialog(
-                      context,
-                      colors,
-                      effectiveProgramType,
-                    );
-                  },
-                ),
-                ExpandableFabItem(
-                  icon: Icons.download_rounded,
-                  label: t.absensiHalaqoh.downloadLaporan,
-                  onTap: () {
-                    LaporanKonfigurasiHalaqohSheet.show(
-                      context,
-                      records: allRecords,
-                      santriList: mySantriList,
-                      halaqohName: myHalaqoh?.nama ?? '-',
-                      kelas: myHalaqoh?.kelas ?? '-',
-                      programType: effectiveProgramType,
-                      guruNama: myHalaqoh?.guruNama ?? '-',
-                      initialMonth: _currentMonth,
-                      initialYear: _currentYear,
-                    );
-                  },
-                ),
-              ],
-            ),
-            body: SafeArea(
-              child: Column(
-                children: [
-                  // ── Top bar: back + month selector + calendar picker ──
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(8.w, 8.h, 20.w, 8.h),
-                    child: Row(
-                      children: [
-                        IconButton(
-                          icon: Icon(Icons.arrow_back, color: colors.textPrimary),
-                          onPressed: () => Navigator.of(context).pop(),
+            body: Stack(
+              children: [
+                SafeArea(
+                  child: Column(
+                    children: [
+                      // ── Top bar: back + month selector + calendar picker ──
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(8.w, 8.h, 20.w, 8.h),
+                        child: Row(
+                          children: [
+                            IconButton(
+                              icon: Icon(Icons.arrow_back, color: colors.textPrimary),
+                              onPressed: () => Navigator.of(context).pop(),
+                            ),
+                            SizedBox(width: 4.w),
+                            Expanded(
+                              child: AppMonthSelector(
+                                month: _currentMonth,
+                                year: _currentYear,
+                                onPrev: _prevMonth,
+                                onNext: _nextMonth,
+                              ),
+                            ),
+                            SizedBox(width: 10.w),
+                            AppCalendarPickerButton(
+                              currentMonth: _currentMonth,
+                              currentYear: _currentYear,
+                              onSelected: (month, year) {
+                                setState(() {
+                                  _currentMonth = month;
+                                  _currentYear = year;
+                                });
+                              },
+                            ),
+                          ],
                         ),
-                        SizedBox(width: 4.w),
-                        Expanded(
-                          child: AppMonthSelector(
-                            month: _currentMonth,
-                            year: _currentYear,
-                            onPrev: _prevMonth,
-                            onNext: _nextMonth,
+                      ),
+
+                      // ── Horizontal scroll hint banner ──
+                      Container(
+                        width: double.infinity,
+                        margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, 8.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 12.w,
+                          vertical: 8.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(8.r),
+                          border: Border.all(
+                            color: colors.primary.withValues(alpha: 0.25),
+                            width: 1,
                           ),
                         ),
-                        SizedBox(width: 10.w),
-                        AppCalendarPickerButton(
+                        child: Row(
+                          children: [
+                            Icon(Icons.swipe, size: 18.sp, color: colors.primary),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: Text(
+                                t.absensiHalaqoh.swipeHint,
+                                style: TextStyle(
+                                  fontSize: 11.sp,
+                                  color: colors.primary,
+                                  fontFamily: 'Poppins',
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // ── Table ──
+                      Expanded(
+                        child: _SyncedTable(
+                          santriList: mySantriList,
+                          daysInMonth: daysInMonth,
                           currentMonth: _currentMonth,
                           currentYear: _currentYear,
-                          onSelected: (month, year) {
-                            setState(() {
-                              _currentMonth = month;
-                              _currentYear = year;
-                            });
-                          },
+                          sessions: sessions,
+                          sessionKeys: keys,
+                          sessionCount: sessionCount,
+                          colWidth: colWidth,
+                          nameColWidth: nameColWidth,
+                          baseRowHeight: baseRowHeight,
+                          headerHeight: headerHeight,
+                          colors: colors,
+                          realData: realData,
+                          verticalCtrl: _namesVerticalCtrl,
+                          getDayAbbr: _getDayAbbr,
+                          buildDot: _buildDot,
                         ),
-                      ],
-                    ),
-                  ),
-
-                  // ── Horizontal scroll hint banner ──
-                  Container(
-                    width: double.infinity,
-                    margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, 8.h),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12.w,
-                      vertical: 8.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.primary.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(8.r),
-                      border: Border.all(
-                        color: colors.primary.withValues(alpha: 0.25),
-                        width: 1,
                       ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.swipe, size: 18.sp, color: colors.primary),
-                        SizedBox(width: 8.w),
-                        Expanded(
-                          child: Text(
-                            t.absensiHalaqoh.swipeHint,
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              color: colors.primary,
-                              fontFamily: 'Poppins',
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    ],
                   ),
-
-                  // ── Table ──
-                  Expanded(
-                    child: _SyncedTable(
-                      santriList: mySantriList,
-                      daysInMonth: daysInMonth,
-                      currentMonth: _currentMonth,
-                      currentYear: _currentYear,
-                      sessions: sessions,
-                      sessionKeys: keys,
-                      sessionCount: sessionCount,
-                      colWidth: colWidth,
-                      nameColWidth: nameColWidth,
-                      baseRowHeight: baseRowHeight,
-                      headerHeight: headerHeight,
-                      colors: colors,
-                      realData: realData,
-                      verticalCtrl: _namesVerticalCtrl,
-                      getDayAbbr: _getDayAbbr,
-                      buildDot: _buildDot,
+                ),
+                ExpandableFabMenu(
+                  items: [
+                    ExpandableFabItem(
+                      icon: Icons.info_outline,
+                      label: 'Lihat Keterangan',
+                      onTap: () {
+                        _showKeteranganDialog(
+                          context,
+                          colors,
+                          effectiveProgramType,
+                        );
+                      },
                     ),
-                  ),
-                ],
-              ),
+                    ExpandableFabItem(
+                      icon: Icons.download_rounded,
+                      label: t.absensiHalaqoh.downloadLaporan,
+                      onTap: () {
+                        LaporanKonfigurasiHalaqohSheet.show(
+                          context,
+                          records: allRecords,
+                          santriList: mySantriList,
+                          halaqohName: myHalaqoh?.nama ?? '-',
+                          kelas: myHalaqoh?.kelas ?? '-',
+                          programType: effectiveProgramType,
+                          guruNama: myHalaqoh?.guruNama ?? '-',
+                          initialMonth: _currentMonth,
+                          initialYear: _currentYear,
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ],
             ),
           );
         },

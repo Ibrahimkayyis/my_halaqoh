@@ -167,7 +167,10 @@ class _LaporanKonfigurasiSheetState extends State<LaporanKonfigurasiSheet>
   );
 
   String get _filename {
-    final slug = widget.santriName.replaceAll(' ', '_');
+    final raw = widget.santriName
+        .replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    final slug = raw.isEmpty ? 'santri' : raw;
     return 'Laporan_Absensi_${slug}_${DateFormat('yyyyMMdd').format(DateTime.now())}.pdf';
   }
 

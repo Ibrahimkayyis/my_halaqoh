@@ -22,7 +22,10 @@ mixin _$UserModel {
  String? get programType;/// User's chosen display name
  String get displayName;/// Reference to their actual document ID in /guru or /santri collection
 /// If role is admin, this might just be "SYSTEM"
- String get linkedDocId;
+ String get linkedDocId;/// Whether this user account is a dedicated substitute teacher (Guru Badal)
+ bool get isBadal;/// Reference to the parent teacher ID if this badal account was generated
+/// from an existing registered teacher.
+ String? get parentGuruId;
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -35,16 +38,16 @@ $UserModelCopyWith<UserModel> get copyWith => _$UserModelCopyWithImpl<UserModel>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserModel&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.identifier, identifier) || other.identifier == identifier)&&(identical(other.role, role) || other.role == role)&&(identical(other.programType, programType) || other.programType == programType)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.linkedDocId, linkedDocId) || other.linkedDocId == linkedDocId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserModel&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.identifier, identifier) || other.identifier == identifier)&&(identical(other.role, role) || other.role == role)&&(identical(other.programType, programType) || other.programType == programType)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.linkedDocId, linkedDocId) || other.linkedDocId == linkedDocId)&&(identical(other.isBadal, isBadal) || other.isBadal == isBadal)&&(identical(other.parentGuruId, parentGuruId) || other.parentGuruId == parentGuruId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,uid,identifier,role,programType,displayName,linkedDocId);
+int get hashCode => Object.hash(runtimeType,uid,identifier,role,programType,displayName,linkedDocId,isBadal,parentGuruId);
 
 @override
 String toString() {
-  return 'UserModel(uid: $uid, identifier: $identifier, role: $role, programType: $programType, displayName: $displayName, linkedDocId: $linkedDocId)';
+  return 'UserModel(uid: $uid, identifier: $identifier, role: $role, programType: $programType, displayName: $displayName, linkedDocId: $linkedDocId, isBadal: $isBadal, parentGuruId: $parentGuruId)';
 }
 
 
@@ -55,7 +58,7 @@ abstract mixin class $UserModelCopyWith<$Res>  {
   factory $UserModelCopyWith(UserModel value, $Res Function(UserModel) _then) = _$UserModelCopyWithImpl;
 @useResult
 $Res call({
- String uid, String identifier, String role, String? programType, String displayName, String linkedDocId
+ String uid, String identifier, String role, String? programType, String displayName, String linkedDocId, bool isBadal, String? parentGuruId
 });
 
 
@@ -72,7 +75,7 @@ class _$UserModelCopyWithImpl<$Res>
 
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? uid = null,Object? identifier = null,Object? role = null,Object? programType = freezed,Object? displayName = null,Object? linkedDocId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? uid = null,Object? identifier = null,Object? role = null,Object? programType = freezed,Object? displayName = null,Object? linkedDocId = null,Object? isBadal = null,Object? parentGuruId = freezed,}) {
   return _then(_self.copyWith(
 uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as String,identifier: null == identifier ? _self.identifier : identifier // ignore: cast_nullable_to_non_nullable
@@ -80,7 +83,9 @@ as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non
 as String,programType: freezed == programType ? _self.programType : programType // ignore: cast_nullable_to_non_nullable
 as String?,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,linkedDocId: null == linkedDocId ? _self.linkedDocId : linkedDocId // ignore: cast_nullable_to_non_nullable
-as String,
+as String,isBadal: null == isBadal ? _self.isBadal : isBadal // ignore: cast_nullable_to_non_nullable
+as bool,parentGuruId: freezed == parentGuruId ? _self.parentGuruId : parentGuruId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -165,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uid,  String identifier,  String role,  String? programType,  String displayName,  String linkedDocId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uid,  String identifier,  String role,  String? programType,  String displayName,  String linkedDocId,  bool isBadal,  String? parentGuruId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserModel() when $default != null:
-return $default(_that.uid,_that.identifier,_that.role,_that.programType,_that.displayName,_that.linkedDocId);case _:
+return $default(_that.uid,_that.identifier,_that.role,_that.programType,_that.displayName,_that.linkedDocId,_that.isBadal,_that.parentGuruId);case _:
   return orElse();
 
 }
@@ -186,10 +191,10 @@ return $default(_that.uid,_that.identifier,_that.role,_that.programType,_that.di
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uid,  String identifier,  String role,  String? programType,  String displayName,  String linkedDocId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uid,  String identifier,  String role,  String? programType,  String displayName,  String linkedDocId,  bool isBadal,  String? parentGuruId)  $default,) {final _that = this;
 switch (_that) {
 case _UserModel():
-return $default(_that.uid,_that.identifier,_that.role,_that.programType,_that.displayName,_that.linkedDocId);case _:
+return $default(_that.uid,_that.identifier,_that.role,_that.programType,_that.displayName,_that.linkedDocId,_that.isBadal,_that.parentGuruId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +211,10 @@ return $default(_that.uid,_that.identifier,_that.role,_that.programType,_that.di
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uid,  String identifier,  String role,  String? programType,  String displayName,  String linkedDocId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uid,  String identifier,  String role,  String? programType,  String displayName,  String linkedDocId,  bool isBadal,  String? parentGuruId)?  $default,) {final _that = this;
 switch (_that) {
 case _UserModel() when $default != null:
-return $default(_that.uid,_that.identifier,_that.role,_that.programType,_that.displayName,_that.linkedDocId);case _:
+return $default(_that.uid,_that.identifier,_that.role,_that.programType,_that.displayName,_that.linkedDocId,_that.isBadal,_that.parentGuruId);case _:
   return null;
 
 }
@@ -221,7 +226,7 @@ return $default(_that.uid,_that.identifier,_that.role,_that.programType,_that.di
 @JsonSerializable()
 
 class _UserModel implements UserModel {
-  const _UserModel({required this.uid, required this.identifier, required this.role, this.programType, required this.displayName, required this.linkedDocId});
+  const _UserModel({required this.uid, required this.identifier, required this.role, this.programType, required this.displayName, required this.linkedDocId, this.isBadal = false, this.parentGuruId});
   factory _UserModel.fromJson(Map<String, dynamic> json) => _$UserModelFromJson(json);
 
 /// Firebase Auth UID
@@ -237,6 +242,11 @@ class _UserModel implements UserModel {
 /// Reference to their actual document ID in /guru or /santri collection
 /// If role is admin, this might just be "SYSTEM"
 @override final  String linkedDocId;
+/// Whether this user account is a dedicated substitute teacher (Guru Badal)
+@override@JsonKey() final  bool isBadal;
+/// Reference to the parent teacher ID if this badal account was generated
+/// from an existing registered teacher.
+@override final  String? parentGuruId;
 
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
@@ -251,16 +261,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserModel&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.identifier, identifier) || other.identifier == identifier)&&(identical(other.role, role) || other.role == role)&&(identical(other.programType, programType) || other.programType == programType)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.linkedDocId, linkedDocId) || other.linkedDocId == linkedDocId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserModel&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.identifier, identifier) || other.identifier == identifier)&&(identical(other.role, role) || other.role == role)&&(identical(other.programType, programType) || other.programType == programType)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.linkedDocId, linkedDocId) || other.linkedDocId == linkedDocId)&&(identical(other.isBadal, isBadal) || other.isBadal == isBadal)&&(identical(other.parentGuruId, parentGuruId) || other.parentGuruId == parentGuruId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,uid,identifier,role,programType,displayName,linkedDocId);
+int get hashCode => Object.hash(runtimeType,uid,identifier,role,programType,displayName,linkedDocId,isBadal,parentGuruId);
 
 @override
 String toString() {
-  return 'UserModel(uid: $uid, identifier: $identifier, role: $role, programType: $programType, displayName: $displayName, linkedDocId: $linkedDocId)';
+  return 'UserModel(uid: $uid, identifier: $identifier, role: $role, programType: $programType, displayName: $displayName, linkedDocId: $linkedDocId, isBadal: $isBadal, parentGuruId: $parentGuruId)';
 }
 
 
@@ -271,7 +281,7 @@ abstract mixin class _$UserModelCopyWith<$Res> implements $UserModelCopyWith<$Re
   factory _$UserModelCopyWith(_UserModel value, $Res Function(_UserModel) _then) = __$UserModelCopyWithImpl;
 @override @useResult
 $Res call({
- String uid, String identifier, String role, String? programType, String displayName, String linkedDocId
+ String uid, String identifier, String role, String? programType, String displayName, String linkedDocId, bool isBadal, String? parentGuruId
 });
 
 
@@ -288,7 +298,7 @@ class __$UserModelCopyWithImpl<$Res>
 
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? uid = null,Object? identifier = null,Object? role = null,Object? programType = freezed,Object? displayName = null,Object? linkedDocId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? uid = null,Object? identifier = null,Object? role = null,Object? programType = freezed,Object? displayName = null,Object? linkedDocId = null,Object? isBadal = null,Object? parentGuruId = freezed,}) {
   return _then(_UserModel(
 uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as String,identifier: null == identifier ? _self.identifier : identifier // ignore: cast_nullable_to_non_nullable
@@ -296,7 +306,9 @@ as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non
 as String,programType: freezed == programType ? _self.programType : programType // ignore: cast_nullable_to_non_nullable
 as String?,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,linkedDocId: null == linkedDocId ? _self.linkedDocId : linkedDocId // ignore: cast_nullable_to_non_nullable
-as String,
+as String,isBadal: null == isBadal ? _self.isBadal : isBadal // ignore: cast_nullable_to_non_nullable
+as bool,parentGuruId: freezed == parentGuruId ? _self.parentGuruId : parentGuruId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

@@ -30,44 +30,10 @@ class GuruCubit extends Cubit<GuruState> {
     );
   }
 
-  /// Add a new guru. Throws an exception on failure.
-  Future<void> addGuru(GuruModel model) async {
-    final result = await _repository.add(model);
-    result.fold(
-      (error) => throw Exception(error),
-      (_) {},
-    );
-  }
-
-  /// Add multiple guru in bulk. Returns the number of successfully added guru.
-  /// Throws an exception if the entire operation fails.
-  Future<int> addBulkGuru(List<GuruModel> models) async {
-    final result = await _repository.addBulk(models);
-    return result.fold(
-      (error) => throw Exception(error),
-      (count) => count,
-    );
-  }
-
-  /// Update an existing guru.
+  /// Update an existing guru (used for self-profile updates).
   Future<bool> updateGuru(GuruModel model) async {
     final result = await _repository.update(model);
     return result.isRight();
-  }
-
-  /// Delete a guru by ID.
-  Future<bool> deleteGuru(String id) async {
-    final result = await _repository.delete(id);
-    return result.isRight();
-  }
-
-  /// Reset a guru's password.
-  Future<String?> resetPassword(String authUid) async {
-    final result = await _repository.resetPassword(authUid);
-    return result.fold(
-      (error) => error,
-      (_) => null,
-    );
   }
 
   @override

@@ -22,13 +22,6 @@ import 'package:my_halaqoh/src/modules/guru_hafalan/presentation/screens/mutabaa
 import 'package:my_halaqoh/src/modules/guru_profile/presentation/screens/edit_profile_screen.dart';
 import 'package:my_halaqoh/src/modules/guru_profile/presentation/screens/ubah_password_screen.dart';
 import 'package:my_halaqoh/src/modules/guru_profile/presentation/screens/pengaturan_screen.dart';
-import 'package:my_halaqoh/src/modules/master_data/domain/models/halaqoh_model.dart';
-import 'package:my_halaqoh/src/modules/master_data/presentation/screens/dashboard_wrapper_screen.dart';
-import 'package:my_halaqoh/src/modules/master_data/presentation/screens/add_halaqoh_screen.dart';
-import 'package:my_halaqoh/src/modules/master_data/presentation/screens/pengaturan_master_data_screen.dart';
-import 'package:my_halaqoh/src/modules/master_data/presentation/screens/pengaturan_master_data_settings_screen.dart';
-import 'package:my_halaqoh/src/modules/master_data/presentation/screens/select_santri_screen.dart';
-import 'package:my_halaqoh/src/modules/master_data/presentation/screens/kelola_kelas_program_screen.dart';
 import 'package:my_halaqoh/src/modules/guru_dashboard/presentation/screens/guru_dashboard_wrapper_screen.dart';
 import 'package:my_halaqoh/src/modules/wali_santri_dashboard/presentation/screens/wali_santri_dashboard_wrapper_screen.dart';
 import 'package:my_halaqoh/src/modules/guru_halaqoh/presentation/screens/my_halaqoh_screen.dart';
@@ -48,13 +41,7 @@ import 'package:my_halaqoh/src/modules/wali_santri_profile/presentation/screens/
 import 'package:my_halaqoh/src/modules/wali_santri_profile/presentation/screens/wali_santri_ubah_password_screen.dart';
 import 'package:my_halaqoh/src/modules/wali_santri_profile/presentation/screens/wali_santri_pengaturan_screen.dart';
 import 'package:my_halaqoh/src/modules/about/presentation/screens/tentang_aplikasi_screen.dart';
-// Super Admin
-import 'package:my_halaqoh/src/modules/super_admin/presentation/screens/super_admin_picker_screen.dart';
-import 'package:my_halaqoh/src/modules/super_admin/presentation/screens/guru_picker_screen.dart';
-import 'package:my_halaqoh/src/modules/super_admin/presentation/screens/santri_picker_screen.dart';
-import 'package:my_halaqoh/src/modules/super_admin/presentation/screens/activity_log_screen.dart';
-import 'package:my_halaqoh/src/modules/super_admin/presentation/screens/activity_log_detail_screen.dart';
-import 'package:my_halaqoh/src/modules/super_admin/domain/models/activity_log_model.dart';
+import 'package:my_halaqoh/src/modules/guru_badal/presentation/screens/badal_guru_picker_screen.dart';
 import 'package:my_halaqoh/src/modules/master_data/domain/models/santri_model.dart';
 // Sertifikasi Tahfidz
 import 'package:my_halaqoh/src/modules/sertifikasi_tahfidz/presentation/screens/daftar_sertifikasi_screen.dart';
@@ -84,175 +71,146 @@ class AppRouter extends RootStackRouter {
     AutoRoute(initial: true, page: LoginRoute.page),
     AutoRoute(page: AccessDeniedRoute.page),
 
-    // ── Admin-only routes ──────────────────────────────────────────────
-    AutoRoute(
-      page: DashboardWrapperRoute.page,
-      guards: [
-        AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['admin', 'super_admin']),
-      ],
-    ),
-    AutoRoute(
-      page: AddHalaqohRoute.page,
-      guards: [
-        AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['admin', 'super_admin']),
-      ],
-    ),
-    AutoRoute(
-      page: SelectSantriRoute.page,
-      guards: [
-        AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['admin', 'super_admin']),
-      ],
-    ),
-    AutoRoute(
-      page: PengaturanMasterDataRoute.page,
-      guards: [
-        AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['admin', 'super_admin']),
-      ],
-    ),
-    AutoRoute(
-      page: KelolaKelasProgramRoute.page,
-      guards: [
-        AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['admin', 'super_admin']),
-      ],
-    ),
-    AutoRoute(
-      page: PengaturanMasterDataSettingsRoute.page,
-      guards: [
-        AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['admin', 'super_admin']),
-      ],
-    ),
-
     // ── Guru-only routes ───────────────────────────────────────────────
+    AutoRoute(
+      page: BadalGuruPickerRoute.page,
+      guards: [
+        AuthGuard(_authCubit),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
+      ],
+    ),
     AutoRoute(
       page: GuruDashboardWrapperRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: AttendanceRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: HafalanRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: MyHalaqohRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: DetailSantriRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: BarcodeScannerRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: RiwayatAbsensiRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: KalenderAbsensiRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: AbsensiHalaqohRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: DetailAbsensiHariIniRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: InputHafalanRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: RiwayatHafalanSantriRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: ProgressHafalanPerJuzRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: ProgressHafalanPerSuratRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: MutabaahSantriRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
     AutoRoute(
       page: EditProfileRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(
+          _authCubit,
+          allowedRoles: ['guru'],
+          disallowBadal: true,
+        ),
       ],
     ),
     AutoRoute(
       page: UbahPasswordRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(
+          _authCubit,
+          allowedRoles: ['guru'],
+          disallowBadal: true,
+        ),
       ],
     ),
     AutoRoute(
       page: PengaturanRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
 
@@ -261,114 +219,77 @@ class AppRouter extends RootStackRouter {
       page: WaliSantriDashboardWrapperRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['santri', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['santri']),
       ],
     ),
     AutoRoute(
       page: WaliSantriRiwayatHafalanRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['santri', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['santri']),
       ],
     ),
     AutoRoute(
       page: WaliSantriProgressPerJuzRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['santri', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['santri']),
       ],
     ),
     AutoRoute(
       page: WaliSantriProgressPerSuratRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['santri', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['santri']),
       ],
     ),
     AutoRoute(
       page: WaliSantriMutabaahRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['santri', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['santri']),
       ],
     ),
     AutoRoute(
       page: WaliSantriRiwayatAbsensiRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['santri', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['santri']),
       ],
     ),
     AutoRoute(
       page: WaliSantriKalenderAbsensiRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['santri', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['santri']),
       ],
     ),
     AutoRoute(
       page: WaliSantriProfileRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['santri', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['santri']),
       ],
     ),
     AutoRoute(
       page: WaliSantriEditProfileRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['santri', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['santri']),
       ],
     ),
     AutoRoute(
       page: WaliSantriUbahPasswordRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['santri', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['santri']),
       ],
     ),
     AutoRoute(
       page: WaliSantriPengaturanRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['santri', 'super_admin']),
-      ],
-    ),
-
-    // ── Super Admin-only routes ────────────────────────────────────────
-    AutoRoute(
-      page: SuperAdminPickerRoute.page,
-      guards: [
-        AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['super_admin']),
-      ],
-    ),
-    AutoRoute(
-      page: GuruPickerRoute.page,
-      guards: [
-        AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['super_admin']),
-      ],
-    ),
-    AutoRoute(
-      page: SantriPickerRoute.page,
-      guards: [
-        AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['super_admin']),
-      ],
-    ),
-    AutoRoute(
-      page: ActivityLogRoute.page,
-      guards: [
-        AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['super_admin']),
-      ],
-    ),
-    AutoRoute(
-      page: ActivityLogDetailRoute.page,
-      guards: [
-        AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['santri']),
       ],
     ),
 
@@ -377,14 +298,14 @@ class AppRouter extends RootStackRouter {
       page: DaftarSertifikasiRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'santri', 'admin', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru', 'santri']),
       ],
     ),
     AutoRoute(
       page: FormPendaftaranSertifikasiRoute.page,
       guards: [
         AuthGuard(_authCubit),
-        RoleGuard(_authCubit, allowedRoles: ['guru', 'admin', 'super_admin']),
+        RoleGuard(_authCubit, allowedRoles: ['guru']),
       ],
     ),
 

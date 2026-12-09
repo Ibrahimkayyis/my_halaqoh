@@ -27,15 +27,28 @@ class AbsensiMapper {
   ) {
     final data = doc.data()!;
     final recordsList = (data['records'] as List<dynamic>?) ?? [];
-    final records = recordsList.map((r) {
-      final map = r as Map<String, dynamic>;
-      return AbsensiRecordEntry(
-        santriId: map['santriId'] as String,
-        nis: map['nis'] as String,
-        nama: map['nama'] as String,
-        status: _normalizeStatus(map['status'] as String),
+    final records = <AbsensiRecordEntry>[];
+    for (final r in recordsList) {
+      if (r is! Map) continue;
+      final santriId = r['santriId'];
+      final nis = r['nis'];
+      final nama = r['nama'];
+      final status = r['status'];
+      if (santriId is! String ||
+          nis is! String ||
+          nama is! String ||
+          status is! String) {
+        continue;
+      }
+      records.add(
+        AbsensiRecordEntry(
+          santriId: santriId,
+          nis: nis,
+          nama: nama,
+          status: _normalizeStatus(status),
+        ),
       );
-    }).toList();
+    }
 
     return AbsensiModel(
       id: doc.id,
@@ -45,6 +58,9 @@ class AbsensiMapper {
       sesi: data['sesi'] as String,
       records: records,
       isSynced: true,
+      isBadal: data['isBadal'] as bool? ?? false,
+      badalGuruId: data['badalGuruId'] as String?,
+      badalGuruNama: data['badalGuruNama'] as String?,
       createdAt: (data['createdAt'] as Timestamp).toDate(),
       updatedAt: (data['updatedAt'] as Timestamp).toDate(),
       // CRITICAL: notifiedAt is a Firestore Timestamp set by Cloud Function.
@@ -73,6 +89,9 @@ class AbsensiMapper {
               })
           .toList(),
       'isSynced': true,
+      'isBadal': model.isBadal,
+      if (model.badalGuruId != null) 'badalGuruId': model.badalGuruId,
+      if (model.badalGuruNama != null) 'badalGuruNama': model.badalGuruNama,
       'createdAt': Timestamp.fromDate(model.createdAt),
       'updatedAt': Timestamp.fromDate(model.updatedAt),
     };

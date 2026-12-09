@@ -39,6 +39,17 @@ class _SubmissionGroup {
 
   int get avgScore => ((nilaiKelancaran + nilaiTajwid) / 2).round();
 
+  bool get isBadal => records.any((r) => r.isBadal);
+
+  String? get badalGuruNama {
+    for (final r in records) {
+      if (r.isBadal && (r.badalGuruNama?.trim().isNotEmpty ?? false)) {
+        return r.badalGuruNama!.trim();
+      }
+    }
+    return null;
+  }
+
   /// Returns a display string for the surah range.
   /// Single surah: "Al-Mulk (Ayat 1-30)"
   /// Multiple surahs: "Al-Mulk — An-Nas"
@@ -218,66 +229,10 @@ class _RiwayatHafalanSantriScreenState
 
     return Scaffold(
       backgroundColor: colors.background,
-      floatingActionButtonLocation: ExpandableFabMenu.location,
-      floatingActionButton: ExpandableFabMenu(
-        items: [
-          ExpandableFabItem(
-            icon: Icons.analytics_outlined,
-            label: 'Lihat Progress',
-            onTap: () {
-              context.router.push(
-                ProgressHafalanPerJuzRoute(
-                  santriId: widget.santriId,
-                  name: widget.name,
-                  nis: widget.nis,
-                ),
-              );
-            },
-          ),
-          ExpandableFabItem(
-            icon: Icons.menu_book_outlined,
-            label: 'Buka Mutaba\'ah',
-            onTap: () {
-              context.router.push(
-                MutabaahSantriRoute(
-                  santriId: widget.santriId,
-                  name: widget.name,
-                  nis: widget.nis,
-                ),
-              );
-            },
-          ),
-          ExpandableFabItem(
-            icon: Icons.download_rounded,
-            label: 'Unduh Laporan',
-            onTap: () {
-              HalaqohModel? myHalaqoh;
-              final linkedDocId =
-                  ActiveSessionHelper.getActiveLinkedDocId(context) ?? '';
-              context.read<HalaqohCubit>().state.maybeWhen(
-                loaded: (list) {
-                  try {
-                    myHalaqoh =
-                        list.firstWhere((h) => h.guruId == linkedDocId);
-                  } catch (_) {}
-                },
-                orElse: () {},
-              );
-              LaporanKonfigurasiHafalanSheet.show(
-                context,
-                santriId: widget.santriId,
-                santriName: widget.name,
-                santriNis: widget.nis,
-                halaqoh: myHalaqoh,
-                initialMonth: _currentMonth,
-                initialYear: _currentYear,
-              );
-            },
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Column(
           children: [
             // ── AppBar ──
             Padding(
@@ -522,6 +477,65 @@ class _RiwayatHafalanSantriScreenState
             ),
           ],
         ),
+      ),
+      ExpandableFabMenu(
+        items: [
+          ExpandableFabItem(
+            icon: Icons.analytics_outlined,
+            label: 'Lihat Progress',
+            onTap: () {
+              context.router.push(
+                ProgressHafalanPerJuzRoute(
+                  santriId: widget.santriId,
+                  name: widget.name,
+                  nis: widget.nis,
+                ),
+              );
+            },
+          ),
+          ExpandableFabItem(
+            icon: Icons.menu_book_outlined,
+            label: 'Buka Mutaba\'ah',
+            onTap: () {
+              context.router.push(
+                MutabaahSantriRoute(
+                  santriId: widget.santriId,
+                  name: widget.name,
+                  nis: widget.nis,
+                ),
+              );
+            },
+          ),
+          ExpandableFabItem(
+            icon: Icons.download_rounded,
+            label: 'Unduh Laporan',
+            onTap: () {
+              HalaqohModel? myHalaqoh;
+              final linkedDocId =
+                  ActiveSessionHelper.getActiveLinkedDocId(context) ?? '';
+              context.read<HalaqohCubit>().state.maybeWhen(
+                loaded: (list) {
+                  try {
+                    myHalaqoh =
+                        list.firstWhere((h) => h.guruId == linkedDocId);
+                  } catch (_) {}
+                },
+                orElse: () {},
+              );
+              LaporanKonfigurasiHafalanSheet.show(
+                context,
+                santriId: widget.santriId,
+                santriName: widget.name,
+                santriNis: widget.nis,
+                halaqoh: myHalaqoh,
+                initialMonth: _currentMonth,
+                initialYear: _currentYear,
+              );
+            },
+          ),
+        ],
+      ),
+        ],
       ),
     );
   }
@@ -945,6 +959,45 @@ class _RiwayatHafalanSantriScreenState
                               ),
                           softWrap: true,
                         ),
+                        if (group.isBadal) ...[
+                          SizedBox(height: 6.h),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.w,
+                              vertical: 4.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.warning.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(6.r),
+                              border: Border.all(
+                                color: colors.warning.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.swap_horiz_rounded,
+                                  size: 13.sp,
+                                  color: colors.textPrimary,
+                                ),
+                                SizedBox(width: 4.w),
+                                Flexible(
+                                  child: Text(
+                                    'Dibadalkan: ${group.badalGuruNama ?? 'Guru Badal'}',
+                                    softWrap: true,
+                                    style: TextStyle(
+                                      fontSize: 10.5.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: colors.textPrimary,
+                                      fontFamily: 'Poppins',
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),

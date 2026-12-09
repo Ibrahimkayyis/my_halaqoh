@@ -17,6 +17,9 @@ _AbsensiModel _$AbsensiModelFromJson(Map<String, dynamic> json) =>
           .map((e) => AbsensiRecordEntry.fromJson(e as Map<String, dynamic>))
           .toList(),
       isSynced: json['isSynced'] as bool? ?? false,
+      isBadal: json['isBadal'] as bool? ?? false,
+      badalGuruId: json['badalGuruId'] as String?,
+      badalGuruNama: json['badalGuruNama'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
       notifiedAt: json['notifiedAt'] == null
@@ -33,6 +36,9 @@ Map<String, dynamic> _$AbsensiModelToJson(_AbsensiModel instance) =>
       'sesi': instance.sesi,
       'records': instance.records,
       'isSynced': instance.isSynced,
+      'isBadal': instance.isBadal,
+      'badalGuruId': instance.badalGuruId,
+      'badalGuruNama': instance.badalGuruNama,
       'createdAt': instance.createdAt.toIso8601String(),
       'updatedAt': instance.updatedAt.toIso8601String(),
       'notifiedAt': instance.notifiedAt?.toIso8601String(),

@@ -268,5 +268,26 @@ void main() {
       expect(p.totalMemorized, equals(sumFromJuz));
       expect(p.totalMemorized, equals(118)); // 7 + 111
     });
+
+    test('calculateProgress returns cached result on subsequent calls', () {
+      final segments = [
+        {'surah_id': 1, 'ayat_start': 1, 'ayat_end': 7},
+      ];
+      final p1 = calc(segments);
+      final p2 = calc(segments);
+
+      expect(identical(p1, p2), isTrue);
+    });
+
+    test('calculateProgressAsync computes correctly and uses cache', () async {
+      final segments = [
+        {'surah_id': 1, 'ayat_start': 1, 'ayat_end': 7},
+      ];
+      final p = await QuranService.instance.calculateProgressAsync(segments);
+      expect(p.totalMemorized, equals(7));
+
+      final pCached = await QuranService.instance.calculateProgressAsync(segments);
+      expect(identical(p, pCached), isTrue);
+    });
   });
 }

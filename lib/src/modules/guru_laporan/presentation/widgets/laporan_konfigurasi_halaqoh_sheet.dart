@@ -162,7 +162,10 @@ class _LaporanKonfigurasiHalaqohSheetState
   );
 
   String get _filename {
-    final slug = widget.halaqohName.replaceAll(' ', '_');
+    final raw = widget.halaqohName
+        .replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    final slug = raw.isEmpty ? 'halaqoh' : raw;
     return 'Rekap_Absensi_${slug}_${DateFormat('yyyyMMdd').format(DateTime.now())}.pdf';
   }
 

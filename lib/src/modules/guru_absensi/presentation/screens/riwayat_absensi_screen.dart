@@ -171,6 +171,38 @@ class _RiwayatAbsensiScreenState extends State<RiwayatAbsensiScreen> {
     }
   }
 
+  List<AbsensiModel> _buildBadalRecords(List<AbsensiModel> allRecords) {
+    final keys = _sessionKeys;
+    final list = allRecords.where((record) {
+      if (!record.isBadal) return false;
+      if (record.tanggal.month != _currentMonth ||
+          record.tanggal.year != _currentYear) {
+        return false;
+      }
+      if (!keys.contains(record.sesi)) return false;
+      return record.records.any((r) => r.nis == widget.nis);
+    }).toList();
+    list.sort((a, b) => b.tanggal.compareTo(a.tanggal));
+    return list;
+  }
+
+  String _sesiLabel(String sesi) {
+    switch (sesi) {
+      case 'shubuh':
+        return t.detailAbsensiHariIni.sessions.pagi;
+      case 'dhuha':
+        return t.detailAbsensiHariIni.sessions.dhuha;
+      case 'siang':
+        return t.detailAbsensiHariIni.sessions.siang;
+      case 'ashar':
+        return t.detailAbsensiHariIni.sessions.ashar;
+      case 'maghrib':
+        return t.detailAbsensiHariIni.sessions.malam;
+      default:
+        return sesi;
+    }
+  }
+
   Map<String, int> _computeStats(Map<int, Map<String, String>> attendanceData) {
     int hadir = 0, sakit = 0, izin = 0, alfa = 0;
     for (final data in attendanceData.values) {
@@ -268,6 +300,8 @@ class _RiwayatAbsensiScreenState extends State<RiwayatAbsensiScreen> {
 
           final attendanceData = _buildAttendanceData(allRecords);
           final stats = _computeStats(attendanceData);
+          final badalRecords = _buildBadalRecords(allRecords);
+          final badalDays = badalRecords.map((r) => r.tanggal.day).toSet();
 
           return Scaffold(
             backgroundColor: colors.background,
@@ -377,6 +411,7 @@ class _RiwayatAbsensiScreenState extends State<RiwayatAbsensiScreen> {
                               _getDayName(day),
                               data,
                               colors,
+                              isBadalDay: badalDays.contains(day),
                             );
                           },
                         );
@@ -469,6 +504,10 @@ class _RiwayatAbsensiScreenState extends State<RiwayatAbsensiScreen> {
                     programType: _effectiveProgramType,
                     margin: EdgeInsets.symmetric(horizontal: 20.w),
                   ),
+                  if (badalRecords.isNotEmpty) ...[
+                    SizedBox(height: 16.h),
+                    _buildBadalHistoryCard(badalRecords, colors),
+                  ],
                   SizedBox(height: 24.h),
                 ],
               ),
@@ -483,18 +522,21 @@ class _RiwayatAbsensiScreenState extends State<RiwayatAbsensiScreen> {
     int day,
     String dayName,
     Map<String, String> data,
-    AppColorSet colors,
-  ) {
+    AppColorSet colors, {
+    bool isBadalDay = false,
+  }) {
     final keys = _sessionKeys;
     final labels = _sessionLabels;
 
     return Container(
       width: _effectiveProgramType == 'takhassus' ? 80.w : 72.w,
       margin: EdgeInsets.only(right: 10.w),
-      padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 6.w),
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(14.r),
+        border: isBadalDay
+            ? Border.all(color: colors.warning.withValues(alpha: 0.6), width: 1.2)
+            : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -503,45 +545,199 @@ class _RiwayatAbsensiScreenState extends State<RiwayatAbsensiScreen> {
           ),
         ],
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Stack(
         children: [
-          Text(
-            dayName,
-            style: TextStyle(
-              fontSize: 10.sp,
-              fontWeight: FontWeight.w500,
-              color: colors.textSecondary,
-              fontFamily: 'Poppins',
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 6.w),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    dayName,
+                    style: TextStyle(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w500,
+                      color: colors.textSecondary,
+                      fontFamily: 'Poppins',
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(
+                    day.toString().padLeft(2, '0'),
+                    style: TextStyle(
+                      fontSize: 24.sp,
+                      fontWeight: FontWeight.w700,
+                      color: colors.textPrimary,
+                      fontFamily: 'Poppins',
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  ...List.generate(keys.length, (i) {
+                    return Column(
+                      children: [
+                        Text(
+                          labels[i],
+                          style: TextStyle(
+                            fontSize: 9.sp,
+                            fontWeight: FontWeight.w500,
+                            color: colors.textSecondary,
+                            fontFamily: 'Poppins',
+                          ),
+                        ),
+                        SizedBox(height: 2.h),
+                        _buildStatusBadge(data[keys[i]] ?? '-', colors),
+                        if (i < keys.length - 1) SizedBox(height: 4.h),
+                      ],
+                    );
+                  }),
+                ],
+              ),
             ),
           ),
-          SizedBox(height: 2.h),
-          Text(
-            day.toString().padLeft(2, '0'),
-            style: TextStyle(
-              fontSize: 24.sp,
-              fontWeight: FontWeight.w700,
-              color: colors.textPrimary,
-              fontFamily: 'Poppins',
+          if (isBadalDay)
+            Positioned(
+              top: 6.h,
+              right: 6.w,
+              child: Container(
+                width: 8.w,
+                height: 8.w,
+                decoration: BoxDecoration(
+                  color: colors.warning,
+                  shape: BoxShape.circle,
+                ),
+              ),
             ),
-          ),
-          SizedBox(height: 8.h),
-          ...List.generate(keys.length, (i) {
-            return Column(
-              children: [
-                Text(
-                  labels[i],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBadalHistoryCard(
+    List<AbsensiModel> badalRecords,
+    AppColorSet colors,
+  ) {
+    const monthAbbr = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    ];
+
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20.w),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: colors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 28.w,
+                height: 28.w,
+                decoration: BoxDecoration(
+                  color: colors.warning.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: Icon(
+                  Icons.swap_horiz_rounded,
+                  size: 16.sp,
+                  color: colors.textPrimary,
+                ),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: Text(
+                  'Sesi Dibadalkan Bulan Ini',
+                  softWrap: true,
                   style: TextStyle(
-                    fontSize: 9.sp,
-                    fontWeight: FontWeight.w500,
-                    color: colors.textSecondary,
+                    fontSize: 13.5.sp,
+                    fontWeight: FontWeight.w700,
+                    color: colors.textPrimary,
                     fontFamily: 'Poppins',
                   ),
                 ),
-                SizedBox(height: 2.h),
-                _buildStatusBadge(data[keys[i]] ?? '-', colors),
-                if (i < keys.length - 1) SizedBox(height: 4.h),
-              ],
+              ),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          ...List.generate(badalRecords.length, (i) {
+            final record = badalRecords[i];
+            final dateLabel =
+                '${record.tanggal.day} ${monthAbbr[record.tanggal.month - 1]} ${record.tanggal.year}';
+            final badalName =
+                (record.badalGuruNama?.trim().isNotEmpty ?? false)
+                    ? record.badalGuruNama!.trim()
+                    : 'Guru Badal';
+
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: i < badalRecords.length - 1 ? 10.h : 0,
+              ),
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(12.w),
+                decoration: BoxDecoration(
+                  color: colors.background,
+                  borderRadius: BorderRadius.circular(10.r),
+                  border: Border.all(color: colors.borderLight),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$dateLabel • Sesi ${_sesiLabel(record.sesi)}',
+                      softWrap: true,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w600,
+                        color: colors.textPrimary,
+                        fontFamily: 'Poppins',
+                      ),
+                    ),
+                    SizedBox(height: 6.h),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 4.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.warning.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(6.r),
+                        border: Border.all(
+                          color: colors.warning.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.person_outline_rounded,
+                            size: 13.sp,
+                            color: colors.textPrimary,
+                          ),
+                          SizedBox(width: 4.w),
+                          Flexible(
+                            child: Text(
+                              'Dibadalkan: $badalName',
+                              softWrap: true,
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                fontWeight: FontWeight.w600,
+                                color: colors.textPrimary,
+                                fontFamily: 'Poppins',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             );
           }),
         ],

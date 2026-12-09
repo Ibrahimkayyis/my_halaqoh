@@ -37,18 +37,6 @@ class TargetHafalanCubit extends Cubit<TargetHafalanState> {
     );
   }
 
-  /// Save (create or update) a target hafalan.
-  Future<bool> saveTarget(TargetHafalanModel model) async {
-    final result = await _repository.save(model);
-    return result.isRight();
-  }
-
-  /// Delete a target hafalan.
-  Future<bool> deleteTarget(String id) async {
-    final result = await _repository.delete(id);
-    return result.isRight();
-  }
-
   @override
   Future<void> close() {
     _subscription?.cancel();
