@@ -8,6 +8,7 @@ import { createUserAccount } from "./createUserAccount";
 import { onDeleteUser } from "./deleteUserAccount";
 import { sendAbsensiNotification } from "./sendAbsensiNotification";
 import { sendHafalanNotification } from "./sendHafalanNotification";
+import { syncSantriHafalanSummary } from "./syncSantriHafalanSummary";
 import { sendSertifikasiNotification } from "./sendSertifikasiNotification";
 import { sendFeedbackNotification } from "./sendFeedbackNotification";
 import { sendFeedbackEmail } from "./sendFeedbackEmail";
@@ -34,6 +35,7 @@ export {
     onDeleteUser,
     sendAbsensiNotification,
     sendHafalanNotification,
+    syncSantriHafalanSummary,
     sendSertifikasiNotification,
     sendFeedbackNotification,
     sendFeedbackEmail,

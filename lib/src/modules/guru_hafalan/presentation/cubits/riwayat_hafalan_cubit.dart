@@ -33,16 +33,12 @@ class RiwayatHafalanCubit extends Cubit<RiwayatHafalanState> {
     _repository.seedFromRemoteIfEmpty(santriId);
   }
 
-  /// Delete a submission group containing multiple hafalan records.
+  /// Delete a submission group containing multiple hafalan records in one batch.
   Future<bool> deleteSubmissionGroup(List<HafalanSantriModel> records) async {
-    bool allSuccess = true;
-    for (final r in records) {
-      final res = await _repository.deleteHafalan(r.id);
-      if (res.isLeft()) {
-        allSuccess = false;
-      }
-    }
-    return allSuccess;
+    if (records.isEmpty) return true;
+    final ids = records.map((r) => r.id).toList();
+    final res = await _repository.deleteMultipleHafalan(ids);
+    return res.isRight();
   }
 
   @override

@@ -48,10 +48,14 @@ class WaliSantriNotificationService {
   }
 
   /// Streams combined and sorted real notifications for a specific [santriId].
+  /// When [halaqohId] is provided, scopes the `absensi` listener to that halaqoh
+  /// (requires composite index `absensi[halaqohId ASC, tanggal DESC]`), avoiding
+  /// 21× cross-halaqoh fan-out reads whenever other halaqohs submit attendance.
   Stream<List<WaliSantriNotificationItem>> watchNotificationsForSantri(
     String santriId,
-    String uid,
-  ) {
+    String uid, {
+    String? halaqohId,
+  }) {
     late StreamController<List<WaliSantriNotificationItem>> controller;
     StreamSubscription? absensiSub;
     StreamSubscription? hafalanSub;
@@ -86,10 +90,19 @@ class WaliSantriNotificationService {
     controller = StreamController<List<WaliSantriNotificationItem>>.broadcast(
       onListen: () {
         // ── 1. Absensi query stream ──────────────────────────────────────────
-        absensiSub = _firestore
-            .collection('absensi')
-            .orderBy('tanggal', descending: true)
-            .limit(30)
+        final Query<Map<String, dynamic>> absensiQuery =
+            (halaqohId != null && halaqohId.isNotEmpty)
+                ? _firestore
+                    .collection('absensi')
+                    .where('halaqohId', isEqualTo: halaqohId)
+                    .orderBy('tanggal', descending: true)
+                    .limit(20)
+                : _firestore
+                    .collection('absensi')
+                    .orderBy('tanggal', descending: true)
+                    .limit(20);
+
+        absensiSub = absensiQuery
             .snapshots()
             .listen(
           (snapshot) {

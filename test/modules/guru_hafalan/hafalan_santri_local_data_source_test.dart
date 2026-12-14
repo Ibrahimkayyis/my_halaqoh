@@ -145,5 +145,28 @@ void main() {
       expect(Hive.isBoxOpen(MasterDataBoxNames.targetHafalan), isTrue);
       expect(Hive.isBoxOpen(MasterDataBoxNames.hafalanSantri), isTrue);
     });
+
+    test('putAllIfChanged skips identical or notifiedAt-only records and deleteAll removes batch',
+        () async {
+      final rec1 = makeRecord(id: 'same-1', isSynced: true);
+      final rec2 = makeRecord(id: 'same-2', isSynced: true);
+
+      final firstWrite = await localDs.putAllIfChanged([rec1, rec2]);
+      expect(firstWrite, isTrue);
+
+      // Same content with only notifiedAt added should NOT trigger a Hive write
+      final withNotifiedAt = rec1.copyWith(notifiedAt: DateTime(2026, 5, 10, 8, 5));
+      final secondWrite = await localDs.putAllIfChanged([withNotifiedAt, rec2]);
+      expect(secondWrite, isFalse);
+
+      // Actual score change SHOULD trigger a Hive write
+      final updatedScore = rec1.copyWith(nilaiKelancaran: 98);
+      final thirdWrite = await localDs.putAllIfChanged([updatedScore]);
+      expect(thirdWrite, isTrue);
+
+      // Batch delete removes both records at once
+      await localDs.deleteAll(['same-1', 'same-2']);
+      expect(localDs.getAllHafalanBySantriId('santri-1'), isEmpty);
+    });
   });
 }

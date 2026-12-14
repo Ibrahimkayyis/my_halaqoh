@@ -24,9 +24,11 @@ import 'src/core/locale/cubit/locale_cubit.dart';
 // Master Data â€” Hive & Cubits
 import 'src/modules/master_data/data/datasources/local/hive_adapters.dart';
 import 'src/modules/master_data/data/datasources/local/master_data_local_datasource.dart';
+import 'src/modules/master_data/domain/models/halaqoh_model.dart';
 import 'src/modules/master_data/presentation/cubits/guru_cubit.dart';
 import 'src/modules/master_data/presentation/cubits/santri_cubit.dart';
 import 'src/modules/master_data/presentation/cubits/halaqoh_cubit.dart';
+import 'src/modules/master_data/presentation/cubits/halaqoh_state.dart';
 import 'src/modules/master_data/presentation/cubits/target_hafalan_cubit.dart';
 
 // Guru Absensi â€” Hive & Sync
@@ -296,109 +298,205 @@ class _MyAppState extends State<MyApp> {
         BlocProvider.value(value: sl<LocaleCubit>()),
         // Auth Cubit â€” checkAuthStatus() initiated in initState()
         BlocProvider.value(value: sl<AuthCubit>()),
-        // Master Data Cubits (shared read layer)
-        BlocProvider(create: (_) => sl<GuruCubit>()..watchAll()),
-        BlocProvider(create: (_) => sl<SantriCubit>()..watchAll()),
-        BlocProvider(create: (_) => sl<HalaqohCubit>()..watchAll()),
-        BlocProvider(create: (_) => sl<TargetHafalanCubit>()..watchAll()),
+        // Master Data Cubits (shared read layer) — streams are started once
+        // centrally in BlocListener<AuthCubit> upon authentication and stopped
+        // on logout/eviction to avoid unauthenticated or duplicate reads.
+        BlocProvider(create: (_) => sl<GuruCubit>()),
+        BlocProvider(create: (_) => sl<SantriCubit>()),
+        BlocProvider(create: (_) => sl<HalaqohCubit>()),
+        BlocProvider(create: (_) => sl<TargetHafalanCubit>()),
         // Guru Badal — Singleton cubit, persists across all navigations
         BlocProvider.value(value: sl<BadalSessionCubit>()),
       ],
-      child: BlocListener<AuthCubit, AuthState>(
-        // Only trigger routing when the state genuinely changes type.
-        // Without this, Firebase token refreshes re-emit `authenticated`,
-        // causing _appRouter.replace() to fire again and wipe the nav stack.
-        listenWhen: (previous, current) {
-          final wasAuthenticated = previous.maybeWhen(
-            authenticated: (_) => true,
-            orElse: () => false,
-          );
-          final isAuthenticated = current.maybeWhen(
-            authenticated: (_) => true,
-            orElse: () => false,
-          );
-          final wasUnauthenticated = previous.maybeWhen(
-            unauthenticated: () => true,
-            orElse: () => false,
-          );
-          final isUnauthenticated = current.maybeWhen(
-            unauthenticated: () => true,
-            orElse: () => false,
-          );
-          final isTerminated = current.maybeWhen(
-            terminatedByOtherDevice: (_) => true,
-            orElse: () => false,
-          );
-          // Only react when crossing the authenticated â†” unauthenticated boundary or terminated.
-          return (!wasAuthenticated && isAuthenticated) ||
-              (!wasUnauthenticated && isUnauthenticated) ||
-              isTerminated;
-        },
-        // â”€â”€ Native Splash Routing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-        // Listens to AuthCubit state changes. When auth resolves (either
-        // authenticated or unauthenticated), we push to the correct root route
-        // and IMMEDIATELY remove the native splash so the UI is revealed.
-        // This replaces the old SplashScreen widget entirely.
-        listener: (context, state) {
-          state.maybeWhen(
-            authenticated: (user) {
-              // Ensure master data Firestore streams are running with valid authentication credentials
-              context.read<GuruCubit>().watchAll();
-              context.read<SantriCubit>().watchAll();
-              context.read<HalaqohCubit>().watchAll();
-              context.read<TargetHafalanCubit>().watchAll();
-              final programStr = (user.programType == 'T')
-                  ? 'takhassus'
-                  : 'reguler';
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<AuthCubit, AuthState>(
+            // Only trigger routing when the state genuinely changes type.
+            // Without this, Firebase token refreshes re-emit `authenticated`,
+            // causing _appRouter.replace() to fire again and wipe the nav stack.
+            listenWhen: (previous, current) {
+              final wasAuthenticated = previous.maybeWhen(
+                authenticated: (_) => true,
+                orElse: () => false,
+              );
+              final isAuthenticated = current.maybeWhen(
+                authenticated: (_) => true,
+                orElse: () => false,
+              );
+              final wasUnauthenticated = previous.maybeWhen(
+                unauthenticated: () => true,
+                orElse: () => false,
+              );
+              final isUnauthenticated = current.maybeWhen(
+                unauthenticated: () => true,
+                orElse: () => false,
+              );
+              final isLoading = current.maybeWhen(
+                loading: () => true,
+                orElse: () => false,
+              );
+              final isTerminated = current.maybeWhen(
+                terminatedByOtherDevice: (_) => true,
+                orElse: () => false,
+              );
+              // React when crossing authenticated ↔ unauthenticated, terminated, or
+              // starting logout/account deletion (authenticated → loading) so active
+              // Firestore listeners are stopped BEFORE Firebase Auth signs out.
+              return (!wasAuthenticated && isAuthenticated) ||
+                  (wasAuthenticated && isLoading) ||
+                  (!wasUnauthenticated && isUnauthenticated) ||
+                  isTerminated;
+            },
+            // ── Native Splash Routing & Role-Scoped Master Data Init ────────
+            listener: (context, state) {
+              state.maybeWhen(
+                authenticated: (user) {
+                  final programStr = (user.programType == 'T')
+                      ? 'takhassus'
+                      : 'reguler';
 
-              if (user.role == 'guru') {
-                if (user.isBadal) {
-                  _appRouter.replace(const BadalGuruPickerRoute());
-                } else {
-                  _appRouter.replace(
-                    GuruDashboardWrapperRoute(programType: programStr),
+                  if (user.role == 'guru') {
+                    // One-shot fetch for curriculum targets (~12 docs, cached in Hive).
+                    unawaited(context.read<TargetHafalanCubit>().loadAll());
+
+                    if (user.isBadal) {
+                      // Guru Badal needs all gurus (26) + halaqohs (21) for the picker;
+                      // santri (~11 docs) are loaded only after picking a target halaqoh.
+                      context.read<GuruCubit>().watchAll();
+                      context.read<HalaqohCubit>().watchAll();
+                      _appRouter.replace(const BadalGuruPickerRoute());
+                    } else {
+                      // Non-badal Guru: scoped to own guru doc (1) + own halaqoh (1);
+                      // HalaqohCubit listener below automatically scopes SantriCubit (~11).
+                      context.read<GuruCubit>().watchById(user.linkedDocId);
+                      context.read<HalaqohCubit>().watchByGuruId(user.linkedDocId);
+                      _appRouter.replace(
+                        GuruDashboardWrapperRoute(programType: programStr),
+                      );
+                    }
+                  } else if (user.role == 'santri') {
+                    // Wali Santri: strictly scoped to own santri doc (1) + own halaqoh (1)
+                    // + one-shot targetHafalan (~12). GuruCubit is unused for Wali Santri.
+                    context.read<SantriCubit>().watchById(user.linkedDocId);
+                    context.read<HalaqohCubit>().watchBySantriId(user.linkedDocId);
+                    unawaited(context.read<TargetHafalanCubit>().loadAll());
+                    _appRouter.replace(
+                      WaliSantriDashboardWrapperRoute(programType: programStr),
+                    );
+                  } else {
+                    // Unsupported or unknown role — sign out and return to login
+                    context.read<AuthCubit>().logout();
+                    _appRouter.replaceAll([const LoginRoute()]);
+                  }
+                  // Remove the native splash immediately after navigation is queued.
+                  FlutterNativeSplash.remove();
+
+                  // If app was opened from terminated/cold start via notification tap,
+                  // push the target route after the root dashboard route is mounted.
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    _processPendingRoute();
+                  });
+                },
+                loading: () {
+                  // Transitioning out of authenticated (logout / deleteAccount):
+                  // tear down master data Firestore listeners before signOut()
+                  // revokes permissions.
+                  context.read<GuruCubit>().stop();
+                  context.read<SantriCubit>().stop();
+                  context.read<HalaqohCubit>().stop();
+                  context.read<TargetHafalanCubit>().stop();
+                },
+                unauthenticated: () {
+                  context.read<GuruCubit>().stop();
+                  context.read<SantriCubit>().stop();
+                  context.read<HalaqohCubit>().stop();
+                  context.read<TargetHafalanCubit>().stop();
+                  sl<BadalSessionCubit>().clearSession();
+                  pendingNotificationRoute.value = null;
+                  pendingNotificationTab.value = null;
+                  if (_appRouter.stack.isNotEmpty &&
+                      _appRouter.current.name != LoginRoute.name) {
+                    _appRouter.replaceAll([const LoginRoute()]);
+                  }
+                  FlutterNativeSplash.remove();
+                },
+                terminatedByOtherDevice: (_) {
+                  context.read<GuruCubit>().stop();
+                  context.read<SantriCubit>().stop();
+                  context.read<HalaqohCubit>().stop();
+                  context.read<TargetHafalanCubit>().stop();
+                  sl<BadalSessionCubit>().clearSession();
+                  pendingNotificationRoute.value = null;
+                  pendingNotificationTab.value = null;
+                  _appRouter.replaceAll([const LoginRoute()]);
+                  FlutterNativeSplash.remove();
+                },
+                orElse: () {
+                  // loading / initial — keep the native splash visible; do nothing.
+                },
+              );
+            },
+          ),
+          // Automatically scope SantriCubit to the teacher's halaqoh members
+          // once HalaqohCubit resolves (saves ~95% santri reads vs watchAll()).
+          BlocListener<HalaqohCubit, HalaqohState>(
+            listener: (context, halaqohState) {
+              halaqohState.maybeWhen(
+                loaded: (halaqohList) {
+                  final authState = context.read<AuthCubit>().state;
+                  authState.maybeWhen(
+                    authenticated: (user) {
+                      if (user.role != 'guru') return;
+
+                      if (!user.isBadal) {
+                        HalaqohModel? myHalaqoh;
+                        for (final h in halaqohList) {
+                          if (h.guruId == user.linkedDocId) {
+                            myHalaqoh = h;
+                            break;
+                          }
+                        }
+                        if (myHalaqoh != null) {
+                          context.read<SantriCubit>().watchByHalaqohMembers(
+                            santriIds: myHalaqoh.santriIds,
+                            halaqohId: myHalaqoh.id,
+                          );
+                        } else {
+                          context.read<SantriCubit>().setEmpty();
+                        }
+                      } else {
+                        // If Guru Badal already selected a target halaqoh, keep its
+                        // member stream updated if admin modifies santriIds live.
+                        final activeTarget = sl<BadalSessionCubit>()
+                            .state
+                            .maybeWhen(
+                              active: (_, targetHalaqoh) => targetHalaqoh,
+                              orElse: () => null,
+                            );
+                        if (activeTarget != null) {
+                          HalaqohModel? updated;
+                          for (final h in halaqohList) {
+                            if (h.id == activeTarget.id) {
+                              updated = h;
+                              break;
+                            }
+                          }
+                          final effective = updated ?? activeTarget;
+                          context.read<SantriCubit>().watchByHalaqohMembers(
+                            santriIds: effective.santriIds,
+                            halaqohId: effective.id,
+                          );
+                        }
+                      }
+                    },
+                    orElse: () {},
                   );
-                }
-              } else if (user.role == 'santri') {
-                _appRouter.replace(
-                  WaliSantriDashboardWrapperRoute(programType: programStr),
-                );
-              } else {
-                // Unsupported or unknown role — sign out and return to login
-                context.read<AuthCubit>().logout();
-                _appRouter.replaceAll([const LoginRoute()]);
-              }
-              // Remove the native splash immediately after navigation is queued.
-              FlutterNativeSplash.remove();
-
-              // If app was opened from terminated/cold start via notification tap,
-              // push the target route after the root dashboard route is mounted.
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                _processPendingRoute();
-              });
+                },
+                orElse: () {},
+              );
             },
-            unauthenticated: () {
-              sl<BadalSessionCubit>().clearSession();
-              pendingNotificationRoute.value = null;
-              pendingNotificationTab.value = null;
-              if (_appRouter.stack.isNotEmpty &&
-                  _appRouter.current.name != LoginRoute.name) {
-                _appRouter.replaceAll([const LoginRoute()]);
-              }
-              FlutterNativeSplash.remove();
-            },
-            terminatedByOtherDevice: (_) {
-              sl<BadalSessionCubit>().clearSession();
-              pendingNotificationRoute.value = null;
-              pendingNotificationTab.value = null;
-              _appRouter.replaceAll([const LoginRoute()]);
-              FlutterNativeSplash.remove();
-            },
-            orElse: () {
-              // loading / initial â€” keep the native splash visible; do nothing.
-            },
-          );
-        },
+          ),
+        ],
         child: ScreenUtilInit(
           designSize: const Size(360, 690),
           minTextAdapt: true,

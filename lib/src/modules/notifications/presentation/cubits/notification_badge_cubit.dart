@@ -30,6 +30,7 @@ class NotificationBadgeCubit extends Cubit<NotificationBadgeState> {
   String? _activeUid;
   String? _activeLinkedDocId;
   bool? _activeIsWaliSantri;
+  String? _activeHalaqohId;
 
   /// Whether the badge pipeline currently holds a live subscription.
   bool get isRunning => _sub != null;
@@ -47,14 +48,19 @@ class NotificationBadgeCubit extends Cubit<NotificationBadgeState> {
     required bool isWaliSantri,
     required String linkedDocId,
     required String uid,
+    String? halaqohId,
   }) async {
     if (linkedDocId.isEmpty || uid.isEmpty) return;
 
-    // Idempotent guard: ignore restarts for the exact same session.
+    final normalizedHalaqohId =
+        (halaqohId != null && halaqohId.isNotEmpty) ? halaqohId : null;
+
+    // Idempotent guard: ignore restarts for the exact same session & scope.
     if (_sub != null &&
         _activeIsWaliSantri == isWaliSantri &&
         _activeLinkedDocId == linkedDocId &&
-        _activeUid == uid) {
+        _activeUid == uid &&
+        _activeHalaqohId == normalizedHalaqohId) {
       return;
     }
 
@@ -63,9 +69,14 @@ class NotificationBadgeCubit extends Cubit<NotificationBadgeState> {
     _activeIsWaliSantri = isWaliSantri;
     _activeLinkedDocId = linkedDocId;
     _activeUid = uid;
+    _activeHalaqohId = normalizedHalaqohId;
 
     final stream = isWaliSantri
-        ? _service.watchNotificationsForSantri(linkedDocId, uid)
+        ? _service.watchNotificationsForSantri(
+            linkedDocId,
+            uid,
+            halaqohId: normalizedHalaqohId,
+          )
         : _service.watchNotificationsForGuru(linkedDocId, uid);
 
     _sub = stream.listen(
@@ -87,6 +98,7 @@ class NotificationBadgeCubit extends Cubit<NotificationBadgeState> {
     _activeUid = null;
     _activeLinkedDocId = null;
     _activeIsWaliSantri = null;
+    _activeHalaqohId = null;
     if (!isClosed) {
       emit(const NotificationBadgeState.idle());
     }

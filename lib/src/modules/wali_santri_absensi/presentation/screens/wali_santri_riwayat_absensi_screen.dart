@@ -40,9 +40,13 @@ class WaliSantriRiwayatAbsensiScreen extends StatefulWidget {
 }
 
 class _WaliSantriRiwayatAbsensiScreenState
-    extends State<WaliSantriRiwayatAbsensiScreen> {
+    extends State<WaliSantriRiwayatAbsensiScreen>
+    with AutomaticKeepAliveClientMixin {
   int _currentMonth = DateTime.now().month;
   int _currentYear = DateTime.now().year;
+
+  @override
+  bool get wantKeepAlive => true;
 
   List<String> get _dayNames => [
     t.kalenderAbsensi.aha,
@@ -235,6 +239,7 @@ class _WaliSantriRiwayatAbsensiScreenState
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final colors = AppColors.of(context);
 
     final linkedDocId = ActiveSessionHelper.getActiveLinkedDocId(context) ?? '';

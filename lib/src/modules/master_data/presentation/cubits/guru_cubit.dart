@@ -7,17 +7,58 @@ import 'guru_state.dart';
 class GuruCubit extends Cubit<GuruState> {
   final GuruRepository _repository;
   StreamSubscription<List<GuruModel>>? _subscription;
+  String? _activeScopeKey;
 
   GuruCubit(this._repository) : super(const GuruState.initial());
 
-  /// Start watching all guru via Firestore realtime stream.
-  void watchAll() {
+  /// Start watching all guru via Firestore realtime stream (used by Guru Badal picker).
+  /// Idempotent: skips re-subscribing if already active for the same scope
+  /// (unless [force] is true or the previous stream ended in an error state).
+  void watchAll({bool force = false}) {
+    _subscribe(scopeKey: 'all', streamFactory: _repository.watchAll, force: force);
+  }
+
+  /// Start watching a single guru document (1 doc read for non-badal guru).
+  void watchById(String guruId, {bool force = false}) {
+    if (guruId.isEmpty) {
+      watchAll(force: force);
+      return;
+    }
+    _subscribe(
+      scopeKey: 'id:$guruId',
+      streamFactory: () => _repository.watchById(guruId),
+      force: force,
+    );
+  }
+
+  void _subscribe({
+    required String scopeKey,
+    required Stream<List<GuruModel>> Function() streamFactory,
+    bool force = false,
+  }) {
+    final hasError = state.maybeWhen(error: (_) => true, orElse: () => false);
+    if (!force &&
+        _subscription != null &&
+        _activeScopeKey == scopeKey &&
+        !hasError) {
+      return;
+    }
+
+    _activeScopeKey = scopeKey;
     emit(const GuruState.loading());
     _subscription?.cancel();
-    _subscription = _repository.watchAll().listen(
+    _subscription = streamFactory().listen(
       (list) => emit(GuruState.loaded(list)),
       onError: (e) => emit(GuruState.error(e.toString())),
     );
+  }
+
+  /// Cancel active Firestore stream and reset state (call on logout).
+  void stop() {
+    _subscription?.cancel();
+    _subscription = null;
+    _activeScopeKey = null;
+    if (!isClosed) emit(const GuruState.initial());
   }
 
   /// One-time fetch of all guru.

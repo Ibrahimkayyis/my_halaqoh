@@ -45,6 +45,47 @@ class HafalanSantriLocalDataSource {
     await box.putAll(map);
   }
 
+  /// Put only records that are new or meaningfully different from the cached
+  /// version in Hive. Ignores server-only `notifiedAt`-only updates when the
+  /// cached record is already synced and otherwise identical, preventing
+  /// redundant Hive writes and UI watcher cascades.
+  /// Returns `true` if at least one record was written.
+  Future<bool> putAllIfChanged(List<HafalanSantriModel> list) async {
+    if (list.isEmpty) return false;
+    final box = await _openBoxSafely();
+    final toWrite = <String, HafalanSantriModel>{};
+    for (final item in list) {
+      final existing = box.get(item.id);
+      if (existing == null || !_isSameContent(existing, item)) {
+        toWrite[item.id] = item;
+      }
+    }
+    if (toWrite.isEmpty) return false;
+    await box.putAll(toWrite);
+    return true;
+  }
+
+  bool _isSameContent(HafalanSantriModel a, HafalanSantriModel b) {
+    return a.id == b.id &&
+        a.santriId == b.santriId &&
+        a.guruId == b.guruId &&
+        a.halaqohId == b.halaqohId &&
+        a.tanggalSetoran == b.tanggalSetoran &&
+        a.jenis == b.jenis &&
+        a.surahId == b.surahId &&
+        a.surahName == b.surahName &&
+        a.ayatMulai == b.ayatMulai &&
+        a.ayatSelesai == b.ayatSelesai &&
+        a.juz == b.juz &&
+        a.nilaiKelancaran == b.nilaiKelancaran &&
+        a.nilaiTajwid == b.nilaiTajwid &&
+        a.createdAt == b.createdAt &&
+        a.isSynced == b.isSynced &&
+        a.isBadal == b.isBadal &&
+        a.badalGuruId == b.badalGuruId &&
+        a.badalGuruNama == b.badalGuruNama;
+  }
+
   /// Helper for list equality to prevent redundant stream emissions
   bool _isHafalanListEqual(List<HafalanSantriModel> a, List<HafalanSantriModel> b) {
     if (identical(a, b)) return true;
@@ -262,11 +303,12 @@ class HafalanSantriLocalDataSource {
   List<HafalanSantriModel> getHafalanByHalaqohAndDate(
       List<String> santriIds, DateTime date) {
     final box = _boxOrNull;
-    if (box == null) return [];
+    if (box == null || santriIds.isEmpty) return [];
+    final santriIdSet = santriIds.toSet();
     final targetDate = date.toLocal();
     return box.values.where((item) {
       final itemDate = item.tanggalSetoran.toLocal();
-      return santriIds.contains(item.santriId) &&
+      return santriIdSet.contains(item.santriId) &&
              itemDate.year == targetDate.year &&
              itemDate.month == targetDate.month &&
              itemDate.day == targetDate.day;
@@ -279,9 +321,10 @@ class HafalanSantriLocalDataSource {
   List<HafalanSantriModel> getRecentHafalanBySantriIds(
       List<String> santriIds, {int limit = 3}) {
     final box = _boxOrNull;
-    if (box == null) return [];
+    if (box == null || santriIds.isEmpty) return [];
+    final santriIdSet = santriIds.toSet();
     final records = box.values.where((item) {
-      return santriIds.contains(item.santriId);
+      return santriIdSet.contains(item.santriId);
     }).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return records.take(limit).toList();
@@ -332,10 +375,25 @@ class HafalanSantriLocalDataSource {
     return controller.stream;
   }
 
+  /// Returns `true` if at least one cached hafalan record exists in Hive for [halaqohId].
+  Future<bool> hasAnyRecordsForHalaqoh(String halaqohId) async {
+    final box = await _openBoxSafely();
+    return box.values.any((h) => h.halaqohId == halaqohId);
+  }
+
   /// Delete a single record from Hive
   Future<void> delete(String id) async {
     final box = await _openBoxSafely();
     await box.delete(id);
+  }
+
+  /// Delete multiple records from Hive in a single batch operation.
+  Future<void> deleteAll(List<String> ids) async {
+    if (ids.isEmpty) return;
+    final box = await _openBoxSafely();
+    final existingIds = ids.where(box.containsKey).toList();
+    if (existingIds.isEmpty) return;
+    await box.deleteAll(existingIds);
   }
 }
 

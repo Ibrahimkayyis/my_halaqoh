@@ -27,6 +27,30 @@ class SantriRepositoryImpl implements SantriRepository {
   }
 
   @override
+  Stream<List<SantriModel>> watchById(String id) {
+    return _remote.watchById(id).map((list) {
+      unawaited(_local.cacheSantri(list));
+      return list;
+    });
+  }
+
+  @override
+  Stream<List<SantriModel>> watchByHalaqohId(String halaqohId) {
+    return _remote.watchByHalaqohId(halaqohId).map((list) {
+      unawaited(_local.cacheSantri(list));
+      return list;
+    });
+  }
+
+  @override
+  Stream<List<SantriModel>> watchByIds(List<String> ids) {
+    return _remote.watchByIds(ids).map((list) {
+      unawaited(_local.cacheSantri(list));
+      return list;
+    });
+  }
+
+  @override
   Future<Either<String, List<SantriModel>>> getAll() async {
     try {
       final list = await _remote.getAll();

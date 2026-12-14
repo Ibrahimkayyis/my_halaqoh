@@ -36,10 +36,14 @@ class WaliSantriProfileScreen extends StatefulWidget {
       _WaliSantriProfileScreenState();
 }
 
-class _WaliSantriProfileScreenState extends State<WaliSantriProfileScreen> {
+class _WaliSantriProfileScreenState extends State<WaliSantriProfileScreen>
+    with AutomaticKeepAliveClientMixin {
   late final WaliSantriProfileCubit _profileCubit;
   String? _lastLoadedId;
   bool _isUploadingPhoto = false;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -257,6 +261,7 @@ class _WaliSantriProfileScreenState extends State<WaliSantriProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final colors = AppColors.of(context);
     final linkedDocId = ActiveSessionHelper.getActiveLinkedDocId(context) ?? '';
 
@@ -695,9 +700,6 @@ class _WaliSantriProfileScreenState extends State<WaliSantriProfileScreen> {
                 await context.router.push(const WaliSantriEditProfileRoute());
                 if (context.mounted && linkedDocId.isNotEmpty) {
                   _profileCubit.loadProfile(linkedDocId);
-                  try {
-                    context.read<SantriCubit>().watchAll();
-                  } catch (_) {}
                 }
               },
               icon: Icon(Icons.edit_outlined, size: 16.sp, color: colors.primary),

@@ -5,6 +5,11 @@ abstract class HafalanSantriRepository {
   /// Save hafalan record. Will try to save online, but fallback to Hive offline.
   Future<Either<String, HafalanSantriModel>> addHafalan(HafalanSantriModel hafalan);
 
+  /// Save multiple hafalan records as a single batch (1 Hive write, 1 Firestore WriteBatch, 1 ActivityLog).
+  Future<Either<String, List<HafalanSantriModel>>> addMultipleHafalan(
+    List<HafalanSantriModel> hafalanList,
+  );
+
   /// Watch all hafalan history for a specific santri within a given month and year.
   /// Sources directly from local Hive box for offline-first behavior.
   Stream<List<HafalanSantriModel>> watchHafalanBySantriId(String santriId, int month, int year);
@@ -56,6 +61,12 @@ abstract class HafalanSantriRepository {
 
   /// Delete a hafalan record.
   Future<Either<String, void>> deleteHafalan(String id);
+
+  /// Delete multiple hafalan records in a single batch (1 Hive deleteAll, 1 Firestore WriteBatch, 1 ActivityLog).
+  Future<Either<String, void>> deleteMultipleHafalan(List<String> ids);
+
+  /// Clear in-memory session guards (e.g. empty-santri seed cache). Call on logout.
+  void clearSessionCache();
 
   /// Update a submission group by deleting [oldRecords] and saving [newRecords].
   Future<Either<String, void>> updateSubmissionGroup({

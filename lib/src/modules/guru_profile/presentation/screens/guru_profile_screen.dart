@@ -33,10 +33,14 @@ class GuruProfileScreen extends StatefulWidget {
   State<GuruProfileScreen> createState() => _GuruProfileScreenState();
 }
 
-class _GuruProfileScreenState extends State<GuruProfileScreen> {
+class _GuruProfileScreenState extends State<GuruProfileScreen>
+    with AutomaticKeepAliveClientMixin {
   late final GuruProfileCubit _profileCubit;
   String? _lastLoadedId;
   bool _isUploadingPhoto = false;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -254,6 +258,7 @@ class _GuruProfileScreenState extends State<GuruProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final colors = AppColors.of(context);
     final authUser = ActiveSessionHelper.getActualBadalUser(context);
     final isBadal = authUser != null;
@@ -825,9 +830,6 @@ class _GuruProfileScreenState extends State<GuruProfileScreen> {
                   await context.router.push(const EditProfileRoute());
                   if (context.mounted && linkedDocId.isNotEmpty) {
                     _profileCubit.loadProfile(linkedDocId);
-                    try {
-                      context.read<GuruCubit>().watchAll();
-                    } catch (_) {}
                   }
                 },
                 icon: Icon(Icons.edit_outlined, size: 16.sp, color: colors.primary),

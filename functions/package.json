@@ -4,6 +4,8 @@
     "lint": "eslint --ext .js,.ts .",
     "clean": "node -e \"require('fs').rmSync('lib', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc",
+    "test": "npm run build && node --test \"lib/__tests__/*.test.js\"",
+    "backfill:summary": "npm run build && node lib/scripts/backfillSantriHafalanSummary.js",
     "build:watch": "tsc --watch",
     "serve": "npm run build && firebase emulators:start --only functions",
     "shell": "npm run build && firebase functions:shell",

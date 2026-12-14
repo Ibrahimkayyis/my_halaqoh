@@ -118,8 +118,12 @@ class WaliSantriRiwayatHafalanScreen extends StatefulWidget {
 }
 
 class _WaliSantriRiwayatHafalanScreenState
-    extends State<WaliSantriRiwayatHafalanScreen> {
+    extends State<WaliSantriRiwayatHafalanScreen>
+    with AutomaticKeepAliveClientMixin {
   late final WaliSantriRiwayatHafalanCubit _riwayatCubit;
+
+  @override
+  bool get wantKeepAlive => true;
 
   int _currentMonth = DateTime.now().month;
   int _currentYear = DateTime.now().year;
@@ -195,6 +199,7 @@ class _WaliSantriRiwayatHafalanScreenState
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return BlocProvider.value(
       value: _riwayatCubit,
       child: Builder(

@@ -23,17 +23,12 @@ class InputHafalanCubit extends Cubit<InputHafalanState> {
   Future<void> submitMultipleHafalan(List<HafalanSantriModel> models) async {
     if (models.isEmpty) return;
     emit(const InputHafalanState.loading());
-    
-    for (final model in models) {
-      final result = await _repository.addHafalan(model);
-      if (result.isLeft()) {
-        final error = result.fold((l) => l, (r) => '');
-        emit(InputHafalanState.error(error));
-        return; // Stop on first error
-      }
-    }
-    
-    emit(const InputHafalanState.success());
+
+    final result = await _repository.addMultipleHafalan(models);
+    result.fold(
+      (error) => emit(InputHafalanState.error(error)),
+      (_) => emit(const InputHafalanState.success()),
+    );
   }
 
   Future<void> updateSubmissionGroup({

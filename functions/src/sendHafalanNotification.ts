@@ -3,24 +3,24 @@ import * as admin from "firebase-admin";
 import { isValidDocId, MAX_DEVICES_PER_USER, sendEachChunked } from "./fcmUtils";
 
 /**
- * Firestore-triggered Cloud Function that sends FCM push notifications
- * to Wali Santri (parents/guardians) when a hafalan (memorization) session
- * is saved or synced to Firestore by the Guru.
+ * Firestore-triggered Cloud Function that sends ONE consolidated FCM push
+ * notification per Guru submission (not per surah!) to Wali Santri when a
+ * hafalan (memorization) session is saved or synced to Firestore.
  *
  * Trigger: Any write (create or update) on /hafalan_santri/{docId}
  * Region: asia-southeast2 (Jakarta) — matches all existing project functions
  *
- * Deduplication strategy:
- *   - Checks for the presence of `notifiedAt` field before processing.
- *   - After successfully dispatching the message, writes `notifiedAt` back
- *     to the document so this function is idempotent across multiple writes
- *     (e.g., offline sync re-pushing an already-synced record).
- *
- * FCM Lookup chain:
- *   afterData.santriId
- *     → /santri/{santriId}.authUid
- *       → /users/{authUid}.fcmToken
- *         → FCM push notification to Wali Santri device
+ * Per-submission coalescing & deduplication strategy:
+ *   1. Exits immediately if `notifiedAt` is already set on the document.
+ *   2. Acquires an atomic Firestore transaction lock on
+ *      `/_hafalan_notif_locks/{santriId}_{jenis}_{tanggalSetoranMs}` so that
+ *      when a Guru submits 1+ Juz (37+ surahs) in one WriteBatch, EXACTLY ONE
+ *      invocation dispatches a push notification.
+ *   3. The winning invocation waits briefly (1500ms) for any sibling docs to
+ *      become queryable, gathers all un-notified docs belonging to the same
+ *      submission, formats either a single-surah or multi-surah summary
+ *      notification, dispatches it once, and marks `notifiedAt` on ALL sibling
+ *      docs in a single WriteBatch.
  */
 export const sendHafalanNotification = onDocumentWritten(
   {
@@ -65,6 +65,125 @@ export const sendHafalanNotification = onDocumentWritten(
       return;
     }
 
+    // ── Step 0: Atomic per-submission coalescing lock ───────────────────────
+    // All surah docs created in one submission share the same santriId, jenis,
+    // and tanggalSetoran timestamp. Only one invocation wins the lock and sends
+    // the consolidated notification.
+    const tanggalMs = tanggalSetoran.toMillis();
+    const safeJenis = jenis.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    const lockId = `${santriId}_${safeJenis}_${tanggalMs}`;
+    const lockRef = db.collection("_hafalan_notif_locks").doc(lockId);
+
+    let acquiredLock = false;
+    let lockAlreadyCompleted = false;
+    try {
+      await db.runTransaction(async (tx) => {
+        const lockSnap = await tx.get(lockRef);
+        if (lockSnap.exists) {
+          acquiredLock = false;
+          lockAlreadyCompleted = Boolean(lockSnap.data()?.completedAt);
+          return;
+        }
+        tx.create(lockRef, {
+          santriId,
+          jenis,
+          tanggalMs,
+          leaderDocId: event.params.docId,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+        acquiredLock = true;
+      });
+    } catch (lockErr) {
+      console.warn(
+        `sendHafalanNotification: lock contention for ${lockId} (docId=${event.params.docId}):`,
+        lockErr
+      );
+      return;
+    }
+
+    if (!acquiredLock) {
+      // Another invocation already owns notification dispatch for this submission.
+      // If the leader already finished batch-marking siblings (e.g. slow legacy
+      // sequential client), mark this late sibling's notifiedAt silently.
+      if (lockAlreadyCompleted) {
+        try {
+          await afterSnap.ref.update({
+            notifiedAt: admin.firestore.FieldValue.serverTimestamp(),
+          });
+        } catch (_) {
+          // Non-fatal
+        }
+      }
+      console.log(
+        `sendHafalanNotification: docId=${event.params.docId} coalesced under lock ${lockId} — skipping duplicate push.`
+      );
+      return;
+    }
+
+    // Brief coalescing window so sibling docs from the same submission are
+    // committed and visible before we build the summary notification.
+    await _delay(1500);
+
+    // ── Gather all un-notified sibling docs from the same submission ────────
+    type SiblingRecord = {
+      ref: FirebaseFirestore.DocumentReference;
+      surahId: number;
+      surahName: string;
+      ayatMulai: number;
+      ayatSelesai: number;
+      juz: number;
+    };
+
+    const siblings: SiblingRecord[] = [];
+    const seenDocIds = new Set<string>();
+
+    try {
+      // Uses existing composite index (santriId ASC, createdAt DESC)
+      const recentSnap = await db
+        .collection("hafalan_santri")
+        .where("santriId", "==", santriId)
+        .orderBy("createdAt", "desc")
+        .limit(120)
+        .get();
+
+      for (const doc of recentSnap.docs) {
+        const data = doc.data();
+        if (data.notifiedAt) continue;
+        if (data.jenis !== jenis) continue;
+        const docTanggal: FirebaseFirestore.Timestamp | undefined =
+          data.tanggalSetoran;
+        if (!docTanggal || docTanggal.toMillis() !== tanggalMs) continue;
+
+        seenDocIds.add(doc.id);
+        siblings.push({
+          ref: doc.ref,
+          surahId: typeof data.surahId === "number" ? data.surahId : 0,
+          surahName: String(data.surahName ?? ""),
+          ayatMulai: typeof data.ayatMulai === "number" ? data.ayatMulai : 0,
+          ayatSelesai: typeof data.ayatSelesai === "number" ? data.ayatSelesai : 0,
+          juz: typeof data.juz === "number" ? data.juz : 0,
+        });
+      }
+    } catch (queryErr) {
+      console.warn(
+        `sendHafalanNotification: sibling query failed for lock=${lockId}, falling back to triggering doc:`,
+        queryErr
+      );
+    }
+
+    if (!seenDocIds.has(afterSnap.id)) {
+      siblings.push({
+        ref: afterSnap.ref,
+        surahId: typeof afterData.surahId === "number" ? afterData.surahId : 0,
+        surahName,
+        ayatMulai,
+        ayatSelesai,
+        juz,
+      });
+    }
+
+    siblings.sort((a, b) => a.surahId - b.surahId);
+    const siblingRefs = siblings.map((s) => s.ref);
     const tanggalStr = _formatDate(tanggalSetoran.toDate());
 
     // ── Step 1: Fetch /santri/{santriId} to get authUid ────────────────────
@@ -75,10 +194,7 @@ export const sendHafalanNotification = onDocumentWritten(
         console.warn(
           `sendHafalanNotification: santriId=${santriId} not found in Firestore.`
         );
-        // Still write notifiedAt to prevent infinite retries on a missing santri
-        await afterSnap.ref.update({
-          notifiedAt: admin.firestore.FieldValue.serverTimestamp(),
-        });
+        await _markAllNotifiedAndCompleteLock(db, siblingRefs, lockRef);
         return;
       }
       authUid = santriSnap.data()?.authUid;
@@ -87,6 +203,7 @@ export const sendHafalanNotification = onDocumentWritten(
         `sendHafalanNotification: failed to fetch santri (${santriId}):`,
         e
       );
+      await _releaseLock(lockRef);
       return;
     }
 
@@ -94,9 +211,7 @@ export const sendHafalanNotification = onDocumentWritten(
       console.warn(
         `sendHafalanNotification: santriId=${santriId} has no authUid — Wali Santri account not yet created.`
       );
-      await afterSnap.ref.update({
-        notifiedAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
+      await _markAllNotifiedAndCompleteLock(db, siblingRefs, lockRef);
       return;
     }
 
@@ -104,18 +219,37 @@ export const sendHafalanNotification = onDocumentWritten(
     const fcmTokens = await _resolveUserFcmTokens(db, authUid);
     if (fcmTokens.length === 0) {
       console.info(
-        `sendHafalanNotification: users/${authUid} has no active FCM tokens — notification permission likely denied or no active devices.`
+        `sendHafalanNotification: users/${authUid} has no active FCM tokens — marking notified.`
       );
-      // Mark notified to prevent retries; no notification can be sent without a token
-      await afterSnap.ref.update({
-        notifiedAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
+      await _markAllNotifiedAndCompleteLock(db, siblingRefs, lockRef);
       return;
     }
 
-    // ── Step 3: Build and dispatch FCM message ──────────────────────────────
-    const notifTitle = `📖 Hafalan ${jenis} — ${surahName}`;
-    const notifBody = `${tanggalStr} · Ayat ${ayatMulai}–${ayatSelesai} · Juz ${juz}`;
+    // ── Step 3: Build single or consolidated multi-surah FCM payload ────────
+    let notifTitle: string;
+    let notifBody: string;
+    let dataSurahName: string;
+    let dataJuz: string;
+
+    if (siblings.length === 1) {
+      const single = siblings[0];
+      notifTitle = `📖 Hafalan ${jenis} — ${single.surahName}`;
+      notifBody = `${tanggalStr} · Ayat ${single.ayatMulai}–${single.ayatSelesai} · Juz ${single.juz}`;
+      dataSurahName = single.surahName;
+      dataJuz = String(single.juz);
+    } else {
+      const firstSurah = siblings[0].surahName;
+      const lastSurah = siblings[siblings.length - 1].surahName;
+      const juzList = Array.from(
+        new Set(siblings.map((s) => s.juz).filter((j) => j > 0))
+      ).sort((a, b) => a - b);
+      const juzStr = juzList.length > 0 ? juzList.join(", ") : String(juz);
+
+      notifTitle = `📖 Hafalan ${jenis} — ${siblings.length} Surat`;
+      notifBody = `${tanggalStr} · ${firstSurah} – ${lastSurah} · Juz ${juzStr}`;
+      dataSurahName = `${firstSurah} – ${lastSurah}`;
+      dataJuz = juzStr;
+    }
 
     const messages: admin.messaging.TokenMessage[] = fcmTokens.map((token) => ({
       token: token,
@@ -128,10 +262,11 @@ export const sendHafalanNotification = onDocumentWritten(
         type: "hafalan",
         santriId: santriId,
         jenis: jenis,
-        surahName: surahName,
-        ayatMulai: String(ayatMulai),
-        ayatSelesai: String(ayatSelesai),
-        juz: String(juz),
+        surahName: dataSurahName,
+        surahCount: String(siblings.length),
+        ayatMulai: String(siblings[0].ayatMulai),
+        ayatSelesai: String(siblings[siblings.length - 1].ayatSelesai),
+        juz: dataJuz,
         tanggalSetoran: tanggalSetoran.toDate().toISOString(),
       },
       android: {
@@ -139,7 +274,6 @@ export const sendHafalanNotification = onDocumentWritten(
         notification: {
           channelId: "my_halaqoh_hafalan",
           sound: "default",
-          // Color must be in #RRGGBB hex format
           color: "#2E7D32",
         },
       },
@@ -160,14 +294,10 @@ export const sendHafalanNotification = onDocumentWritten(
     try {
       const batchResponse = await sendEachChunked(messaging, messages);
 
-      const successCount = batchResponse.successCount;
-      const failureCount = batchResponse.failureCount;
-
       console.log(
-        `sendHafalanNotification: docId=${event.params.docId} — sent ${successCount}/${messages.length} notifications successfully. Failures: ${failureCount}.`
+        `sendHafalanNotification: lock=${lockId} (${siblings.length} surah) — sent ${batchResponse.successCount}/${messages.length} notifications. Failures: ${batchResponse.failureCount}.`
       );
 
-      // Log failure detail for debugging (e.g., stale/invalid tokens)
       batchResponse.responses.forEach((resp, idx) => {
         if (!resp.success) {
           const errorCode = resp.error?.code ?? "unknown";
@@ -175,35 +305,76 @@ export const sendHafalanNotification = onDocumentWritten(
           console.warn(
             `sendHafalanNotification: failed for token ${token?.substring(0, 20)}... — error: ${errorCode}`
           );
-          // Stale tokens are refreshed by the app via FirebaseMessaging.onTokenRefresh
         }
       });
     } catch (e) {
       console.error(
-        `sendHafalanNotification: FCM sendEach failed for docId=${event.params.docId}:`,
+        `sendHafalanNotification: FCM sendEach failed for lock=${lockId}:`,
         e
       );
-      // Do NOT write notifiedAt here — allow the function to retry on next trigger
+      // Release lock so retry can re-attempt dispatch
+      await _releaseLock(lockRef);
       return;
     }
 
-    // ── Mark as notified — prevents re-dispatch on future writes ───────────
-    // This write triggers onDocumentWritten again, but the `notifiedAt`
-    // guard at the top immediately exits the next invocation.
-    try {
-      await afterSnap.ref.update({
-        notifiedAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
-    } catch (e) {
-      console.error(
-        `sendHafalanNotification: failed to write notifiedAt for docId=${event.params.docId}:`,
-        e
-      );
-      // Non-fatal: notification was sent; worst case is one duplicate if the
-      // guru edits the same record again before notifiedAt is persisted.
-    }
+    // ── Step 4: Batch-mark all sibling docs as notified in 1 WriteBatch ─────
+    await _markAllNotifiedAndCompleteLock(db, siblingRefs, lockRef);
   }
 );
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+
+function _delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function _releaseLock(
+  lockRef: FirebaseFirestore.DocumentReference
+): Promise<void> {
+  try {
+    await lockRef.delete();
+  } catch (e) {
+    console.warn("sendHafalanNotification: failed to release lock:", e);
+  }
+}
+
+async function _markAllNotifiedAndCompleteLock(
+  db: FirebaseFirestore.Firestore,
+  refs: FirebaseFirestore.DocumentReference[],
+  lockRef: FirebaseFirestore.DocumentReference
+): Promise<void> {
+  const BATCH_LIMIT = 450;
+  try {
+    for (let i = 0; i < refs.length; i += BATCH_LIMIT) {
+      const chunk = refs.slice(i, i + BATCH_LIMIT);
+      const batch = db.batch();
+      for (const ref of chunk) {
+        batch.update(ref, {
+          notifiedAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+      if (i + BATCH_LIMIT >= refs.length) {
+        batch.set(
+          lockRef,
+          { completedAt: admin.firestore.FieldValue.serverTimestamp() },
+          { merge: true }
+        );
+      }
+      await batch.commit();
+    }
+    if (refs.length === 0) {
+      await lockRef.set(
+        { completedAt: admin.firestore.FieldValue.serverTimestamp() },
+        { merge: true }
+      );
+    }
+  } catch (e) {
+    console.error(
+      "sendHafalanNotification: failed to batch-mark notifiedAt:",
+      e
+    );
+  }
+}
 
 // ── Formatting helpers ──────────────────────────────────────────────────────
 

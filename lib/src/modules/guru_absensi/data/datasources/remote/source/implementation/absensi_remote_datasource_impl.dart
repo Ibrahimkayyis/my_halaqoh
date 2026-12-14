@@ -13,11 +13,21 @@ class AbsensiRemoteDataSourceImpl implements AbsensiRemoteDataSource {
       _firestore.collection('absensi');
 
   @override
-  Stream<List<AbsensiModel>> watchByHalaqoh(String halaqohId) {
-    return _collection
-        .where('halaqohId', isEqualTo: halaqohId)
-        .snapshots()
-        .map((snap) {
+  Stream<List<AbsensiModel>> watchByHalaqoh(
+    String halaqohId, {
+    DateTime? updatedSince,
+  }) {
+    Query<Map<String, dynamic>> query = _collection.where(
+      'halaqohId',
+      isEqualTo: halaqohId,
+    );
+    if (updatedSince != null) {
+      query = query.where(
+        'updatedAt',
+        isGreaterThanOrEqualTo: Timestamp.fromDate(updatedSince),
+      );
+    }
+    return query.snapshots().map((snap) {
       final list = snap.docs.map(AbsensiMapper.fromFirestore).toList();
       list.sort((a, b) => b.tanggal.compareTo(a.tanggal));
       return list;

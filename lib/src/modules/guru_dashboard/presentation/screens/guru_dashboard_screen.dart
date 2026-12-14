@@ -50,9 +50,13 @@ class GuruDashboardScreen extends StatefulWidget {
   State<GuruDashboardScreen> createState() => _GuruDashboardScreenState();
 }
 
-class _GuruDashboardScreenState extends State<GuruDashboardScreen> {
+class _GuruDashboardScreenState extends State<GuruDashboardScreen>
+    with AutomaticKeepAliveClientMixin {
   late final DashboardSummaryCubit _dashboardCubit;
   String? _lastInitKey;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -81,13 +85,14 @@ class _GuruDashboardScreenState extends State<GuruDashboardScreen> {
     required Map<String, String> santriNameMap,
     required String programType,
   }) {
-    final key = '${halaqoh.id}_${santriIds.join(',')}_$programType';
+    final sortedIds = List<String>.from(santriIds)..sort();
+    final key = '${halaqoh.id}_${sortedIds.join(',')}_$programType';
     if (_lastInitKey == key) return;
     _lastInitKey = key;
 
     _dashboardCubit.loadDashboardData(
       halaqohId: halaqoh.id,
-      santriIds: santriIds,
+      santriIds: sortedIds,
       santriNameMap: santriNameMap,
       programType: programType,
     );
@@ -127,6 +132,7 @@ class _GuruDashboardScreenState extends State<GuruDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final colors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
