@@ -25,6 +25,8 @@ class _SelectedSurah {
   final TextEditingController ayatAkhirController;
   final FocusNode ayatAwalFocus;
   final FocusNode ayatAkhirFocus;
+  final VoidCallback? _onChanged;
+  bool _isDisposed = false;
 
   _SelectedSurah({
     required this.surah,
@@ -38,18 +40,25 @@ class _SelectedSurah {
           text: (initialAyatAkhir ?? surah.ayatCount).toString(),
         ),
         ayatAwalFocus = FocusNode(),
-        ayatAkhirFocus = FocusNode() {
+        ayatAkhirFocus = FocusNode(),
+        _onChanged = onChanged {
     if ((initialAyatAwal == null || initialAyatAwal == 1) &&
         (initialAyatAkhir == null || initialAyatAkhir == surah.ayatCount)) {
       semuaAyat = true;
     }
-    if (onChanged != null) {
-      ayatAwalController.addListener(onChanged);
-      ayatAkhirController.addListener(onChanged);
+    if (_onChanged != null) {
+      ayatAwalController.addListener(_onChanged);
+      ayatAkhirController.addListener(_onChanged);
     }
   }
 
   void dispose() {
+    if (_isDisposed) return;
+    _isDisposed = true;
+    if (_onChanged != null) {
+      ayatAwalController.removeListener(_onChanged);
+      ayatAkhirController.removeListener(_onChanged);
+    }
     ayatAwalController.dispose();
     ayatAkhirController.dispose();
     ayatAwalFocus.dispose();
@@ -146,16 +155,18 @@ class _InputHafalanScreenState extends State<InputHafalanScreen>
       _tabController = TabController(length: 2, vsync: this);
     }
 
-    // Clear inline errors and update rubric indicators as the teacher types
+    // Only clear inline errors via setState when an error is actually shown;
+    // the rubric badge updates locally via ValueListenableBuilder without
+    // rebuilding the entire surah list on every keystroke.
     _kelancaranController.addListener(() {
-      setState(() {
-        if (_kelancaranError != null) _kelancaranError = null;
-      });
+      if (_kelancaranError != null) {
+        setState(() => _kelancaranError = null);
+      }
     });
     _tajwidController.addListener(() {
-      setState(() {
-        if (_tajwidError != null) _tajwidError = null;
-      });
+      if (_tajwidError != null) {
+        setState(() => _tajwidError = null);
+      }
     });
   }
 
@@ -197,280 +208,48 @@ class _InputHafalanScreenState extends State<InputHafalanScreen>
     _juzController.text = sortedJuz.join(', ');
   }
   void _showSurahBottomSheet() {
-    final colors = AppColors.of(context);
-    final searchController = TextEditingController();
-    String searchQuery = '';
-    int? selectedJuz;
-    final tempSelected = <int>{..._selectedSurahs.map((s) => s.surah.id)};
+    final initialSelectedIds = <int>{..._selectedSurahs.map((s) => s.surah.id)};
 
-    showModalBottomSheet(
+    showModalBottomSheet<Set<int>>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            final filtered = _surahList.where((s) {
-              if (selectedJuz != null && !s.juzNumbers.contains(selectedJuz)) {
-                return false;
-              }
-              if (searchQuery.isEmpty) return true;
-              return s.name.toLowerCase().contains(searchQuery.toLowerCase()) ||
-                  s.id.toString().contains(searchQuery);
-            }).toList();
-
-            final totalCount = tempSelected.length;
-
-            return Container(
-              height: MediaQuery.of(context).size.height * 0.75,
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-              ),
-              child: Column(
-                children: [
-                  SizedBox(height: 20.h),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20.w),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                t.inputHafalanForm.pilihDaftarSurat,
-                                style: TextStyle(
-                                  fontSize: 18.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: colors.textPrimary,
-                                  fontFamily: 'Poppins',
-                                ),
-                              ),
-                              SizedBox(height: 2.h),
-                              Text(
-                                t.inputHafalanForm.pilihSatuAtauLebihSurat,
-                                style: TextStyle(
-                                  fontSize: 13.sp,
-                                  color: colors.textSecondary,
-                                  fontFamily: 'Poppins',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () => Navigator.pop(ctx),
-                          child: Icon(
-                            Icons.close,
-                            size: 22.sp,
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 16.h),
-                  // ── Juz Filter ──
-                  SizedBox(
-                    height: 40.h,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      itemCount: 31, // "Semua" + 30 Juz
-                      itemBuilder: (ctx, index) {
-                        final isSemua = index == 0;
-                        final juzNum = index;
-                        final isSelected = isSemua ? selectedJuz == null : selectedJuz == juzNum;
-                        return Padding(
-                          padding: EdgeInsets.only(right: 8.w),
-                          child: ChoiceChip(
-                            label: Text(
-                              isSemua ? t.inputHafalanForm.semua : t.inputHafalanForm.juzLabel(juz: juzNum),
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                fontFamily: 'Poppins',
-                                fontWeight: FontWeight.w500,
-                                color: isSelected ? Colors.white : colors.textPrimary,
-                              ),
-                            ),
-                            selected: isSelected,
-                            selectedColor: colors.primary,
-                            backgroundColor: colors.surface,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8.r),
-                            ),
-                            side: BorderSide(
-                              color: isSelected ? colors.primary : colors.border,
-                            ),
-                            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 8.h),
-                            onSelected: (selected) {
-                              setSheetState(() {
-                                selectedJuz = isSemua ? null : juzNum;
-                              });
-                            },
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  SizedBox(height: 12.h),
-                  // ── Search Field ──
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20.w),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: colors.background,
-                        borderRadius: BorderRadius.circular(8.r),
-                        border: Border.all(color: colors.border, width: 1),
-                      ),
-                      child: TextField(
-                        controller: searchController,
-                        onChanged: (v) => setSheetState(() => searchQuery = v),
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontFamily: 'Poppins',
-                          color: colors.textPrimary,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: t.inputHafalanForm.cariNamaSurat,
-                          hintStyle: TextStyle(
-                            fontSize: 14.sp,
-                            fontFamily: 'Poppins',
-                            color: colors.textSecondary.withValues(alpha: 0.5),
-                          ),
-                          prefixIcon: Icon(
-                            Icons.search,
-                            color: colors.textSecondary,
-                            size: 20.sp,
-                          ),
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 16.w,
-                            vertical: 12.h,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  Expanded(
-                    child: ListView.builder(
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      itemCount: filtered.length,
-                      itemBuilder: (_, idx) {
-                        final surah = filtered[idx];
-                        final isSelected = tempSelected.contains(surah.id);
-                        return InkWell(
-                          onTap: () {
-                            setSheetState(() {
-                              if (isSelected) {
-                                tempSelected.remove(surah.id);
-                              } else {
-                                tempSelected.add(surah.id);
-                              }
-                            });
-                          },
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 14.h),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 36.w,
-                                  height: 36.w,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: colors.primary.withValues(
-                                      alpha: 0.08,
-                                    ),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    surah.id.toString(),
-                                    style: TextStyle(
-                                      fontSize: 13.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: colors.primary,
-                                      fontFamily: 'Poppins',
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 14.w),
-                                Expanded(
-                                  child: Text(
-                                    surah.name,
-                                    style: TextStyle(
-                                      fontSize: 15.sp,
-                                      fontWeight: FontWeight.w500,
-                                      color: colors.textPrimary,
-                                      fontFamily: 'Poppins',
-                                    ),
-                                  ),
-                                ),
-                                Icon(
-                                  isSelected
-                                      ? Icons.check_circle
-                                      : Icons.radio_button_unchecked,
-                                  size: 24.sp,
-                                  color: isSelected
-                                      ? colors.primary
-                                      : colors.border,
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
-                    child: PrimaryButton(
-                      width: double.infinity,
-                      height: 48.h,
-                      onPressed: totalCount > 0
-                          ? () {
-                              _selectedSurahs.removeWhere((sel) {
-                                if (!tempSelected.contains(sel.surah.id)) {
-                                  sel.dispose();
-                                  return true;
-                                }
-                                return false;
-                              });
-                              for (final num in tempSelected) {
-                                if (!_selectedSurahs.any(
-                                  (s) => s.surah.id == num,
-                                )) {
-                                  final surah = _surahList.firstWhere(
-                                    (s) => s.id == num,
-                                  );
-                                  _selectedSurahs.add(
-                                    _SelectedSurah(
-                                      surah: surah, 
-                                      onChanged: _updateJuzDisplay,
-                                    ),
-                                  );
-                                }
-                              }
-                              _updateJuzDisplay();
-                              setState(() {});
-                              Navigator.pop(ctx);
-                            }
-                          : null,
-                      label: totalCount > 0
-                          ? t.inputHafalanForm.konfirmasiPilihanCount(count: totalCount)
-                          : t.inputHafalanForm.konfirmasiPilihan,
-                      borderRadius: 8.r,
-                    ),
-                  ),
-                ],
+      builder: (ctx) => _SurahPickerBottomSheet(
+        surahList: _surahList,
+        initialSelectedIds: initialSelectedIds,
+      ),
+    ).then((selectedIds) {
+      if (!mounted || selectedIds == null) return;
+      final removed = <_SelectedSurah>[];
+      setState(() {
+        _selectedSurahs.removeWhere((sel) {
+          if (!selectedIds.contains(sel.surah.id)) {
+            removed.add(sel);
+            return true;
+          }
+          return false;
+        });
+        for (final num in selectedIds) {
+          if (!_selectedSurahs.any((s) => s.surah.id == num)) {
+            final surah = _surahList.firstWhere((s) => s.id == num);
+            _selectedSurahs.add(
+              _SelectedSurah(
+                surah: surah,
+                onChanged: _updateJuzDisplay,
               ),
             );
-          },
-        );
-      },
-    );
+          }
+        }
+        _updateJuzDisplay();
+      });
+      if (removed.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          for (final sel in removed) {
+            sel.dispose();
+          }
+        });
+      }
+    });
   }
 
 
@@ -540,276 +319,300 @@ class _InputHafalanScreenState extends State<InputHafalanScreen>
               body: Column(
                 children: [
           Expanded(
-            child: SingleChildScrollView(
+            child: CustomScrollView(
               physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: 16.h),
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 16.h),
 
-                  // ── Profile Context Header ──
-                  SantriContextHeader(
-                    name: santri?.nama ?? widget.name,
-                    nis: santri?.nis ?? widget.nis,
-                    subtitle: santri != null && santri!.kelas.isNotEmpty
-                        ? 'Kelas ${santri!.kelas}${santri!.program}'
-                        : null,
-                    profilePictureUrl: santri?.profilePicture,
-                  ),
-                  SizedBox(height: 22.h),
-
-                  // ── Ziyadah / Murajaah tab selector ──
-                  AppTabSelector(
-                    controller: _tabController,
-                    tabs: [
-                      t.inputHafalanForm.ziyadah,
-                      t.inputHafalanForm.murajaah,
-                    ],
-                    horizontalPadding: 0,
-                  ),
-                  SizedBox(height: 24.h),
-
-                  Row(
-                    children: [
-                      Container(
-                        width: 3.5.w,
-                        height: 16.h,
-                        decoration: BoxDecoration(
-                          color: colors.primary,
-                          borderRadius: BorderRadius.circular(2.r),
+                        // ── Profile Context Header ──
+                        SantriContextHeader(
+                          name: santri?.nama ?? widget.name,
+                          nis: santri?.nis ?? widget.nis,
+                          subtitle: santri != null && santri!.kelas.isNotEmpty
+                              ? 'Kelas ${santri!.kelas}${santri!.program}'
+                              : null,
+                          profilePictureUrl: santri?.profilePicture,
                         ),
-                      ),
-                      SizedBox(width: 8.w),
-                      Text(
-                        t.inputHafalanForm.formulirHafalan,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w700,
-                          color: colors.textPrimary,
-                          fontFamily: 'Poppins',
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 14.h),
+                        SizedBox(height: 22.h),
 
-                  // ── Tanggal Setoran Picker ──
-                  GestureDetector(
-                    onTap: () async {
-                      final now = DateTime.now();
-                      final initial = _tanggalSetoran.isAfter(now)
-                          ? now
-                          : _tanggalSetoran;
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: initial,
-                        firstDate: DateTime(now.year - 1, now.month, now.day),
-                        lastDate: now,
-                        builder: (context, child) {
-                          return Theme(
-                            data: Theme.of(context).copyWith(
-                              colorScheme: ColorScheme.light(
-                                primary: colors.primary,
-                                onPrimary: Colors.white,
-                                surface: colors.surface,
-                                onSurface: colors.textPrimary,
+                        // ── Ziyadah / Murajaah tab selector ──
+                        AppTabSelector(
+                          controller: _tabController,
+                          tabs: [
+                            t.inputHafalanForm.ziyadah,
+                            t.inputHafalanForm.murajaah,
+                          ],
+                          horizontalPadding: 0,
+                        ),
+                        SizedBox(height: 24.h),
+
+                        Row(
+                          children: [
+                            Container(
+                              width: 3.5.w,
+                              height: 16.h,
+                              decoration: BoxDecoration(
+                                color: colors.primary,
+                                borderRadius: BorderRadius.circular(2.r),
                               ),
                             ),
-                            child: child!,
-                          );
-                        },
-                      );
-                      if (picked != null) {
-                        setState(() {
-                          _tanggalSetoran = DateTime(
-                            picked.year,
-                            picked.month,
-                            picked.day,
-                            _tanggalSetoran.hour,
-                            _tanggalSetoran.minute,
-                            _tanggalSetoran.second,
-                          );
-                        });
-                      }
-                    },
-                    child: Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 14.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.surface,
-                        borderRadius: BorderRadius.circular(8.r),
-                        border: Border.all(
-                          color: colors.border.withValues(alpha: 0.5),
-                          width: 1,
+                            SizedBox(width: 8.w),
+                            Text(
+                              t.inputHafalanForm.formulirHafalan,
+                              style: TextStyle(
+                                fontSize: 15.sp,
+                                fontWeight: FontWeight.w700,
+                                color: colors.textPrimary,
+                                fontFamily: 'Poppins',
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                        SizedBox(height: 14.h),
+
+                        // ── Tanggal Setoran Picker ──
+                        GestureDetector(
+                          onTap: () async {
+                            final now = DateTime.now();
+                            final initial = _tanggalSetoran.isAfter(now)
+                                ? now
+                                : _tanggalSetoran;
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: initial,
+                              firstDate: DateTime(now.year - 1, now.month, now.day),
+                              lastDate: now,
+                              builder: (context, child) {
+                                return Theme(
+                                  data: Theme.of(context).copyWith(
+                                    colorScheme: ColorScheme.light(
+                                      primary: colors.primary,
+                                      onPrimary: Colors.white,
+                                      surface: colors.surface,
+                                      onSurface: colors.textPrimary,
+                                    ),
+                                  ),
+                                  child: child!,
+                                );
+                              },
+                            );
+                            if (picked != null) {
+                              setState(() {
+                                _tanggalSetoran = DateTime(
+                                  picked.year,
+                                  picked.month,
+                                  picked.day,
+                                  _tanggalSetoran.hour,
+                                  _tanggalSetoran.minute,
+                                  _tanggalSetoran.second,
+                                );
+                              });
+                            }
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16.w,
+                              vertical: 14.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.surface,
+                              borderRadius: BorderRadius.circular(8.r),
+                              border: Border.all(
+                                color: colors.border.withValues(alpha: 0.5),
+                                width: 1,
+                              ),
+                            ),
+                            child: Row(
                               children: [
-                                Text(
-                                  t.inputHafalanForm.tanggalSetoran,
-                                  style: TextStyle(
-                                    fontSize: 11.sp,
-                                    fontWeight: FontWeight.w500,
-                                    color: colors.textSecondary,
-                                    fontFamily: 'Poppins',
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        t.inputHafalanForm.tanggalSetoran,
+                                        style: TextStyle(
+                                          fontSize: 11.sp,
+                                          fontWeight: FontWeight.w500,
+                                          color: colors.textSecondary,
+                                          fontFamily: 'Poppins',
+                                        ),
+                                      ),
+                                      SizedBox(height: 2.h),
+                                      Text(
+                                        DateFormat(
+                                          'EEEE, d MMMM yyyy',
+                                          'id',
+                                        ).format(_tanggalSetoran),
+                                        style: TextStyle(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: colors.textPrimary,
+                                          fontFamily: 'Poppins',
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                SizedBox(height: 2.h),
-                                Text(
-                                  DateFormat(
-                                    'EEEE, d MMMM yyyy',
-                                    'id',
-                                  ).format(_tanggalSetoran),
-                                  style: TextStyle(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: colors.textPrimary,
-                                    fontFamily: 'Poppins',
-                                  ),
+                                Icon(
+                                  Icons.calendar_month,
+                                  size: 22.sp,
+                                  color: colors.primary,
                                 ),
                               ],
                             ),
                           ),
-                          Icon(
-                            Icons.calendar_month,
-                            size: 22.sp,
-                            color: colors.primary,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 12.h),
+                        ),
+                        SizedBox(height: 12.h),
 
-                  // ── Pilih Daftar Surat button ──
-                  GestureDetector(
-                    onTap: _showSurahBottomSheet,
-                    child: Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 14.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.surface,
-                        borderRadius: BorderRadius.circular(8.r),
-                        border: Border.all(color: colors.border, width: 1),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                        // ── Pilih Daftar Surat button ──
+                        GestureDetector(
+                          onTap: _showSurahBottomSheet,
+                          child: Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16.w,
+                              vertical: 14.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.surface,
+                              borderRadius: BorderRadius.circular(8.r),
+                              border: Border.all(color: colors.border, width: 1),
+                            ),
+                            child: Row(
                               children: [
-                                Text(
-                                  t.inputHafalanForm.tambahSurat,
-                                  style: TextStyle(
-                                    fontSize: 11.sp,
-                                    fontWeight: FontWeight.w500,
-                                    color: colors.textSecondary,
-                                    fontFamily: 'Poppins',
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        t.inputHafalanForm.tambahSurat,
+                                        style: TextStyle(
+                                          fontSize: 11.sp,
+                                          fontWeight: FontWeight.w500,
+                                          color: colors.textSecondary,
+                                          fontFamily: 'Poppins',
+                                        ),
+                                      ),
+                                      SizedBox(height: 2.h),
+                                      Text(
+                                        t.inputHafalanForm.pilihDaftarSurat,
+                                        style: TextStyle(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: colors.textPrimary,
+                                          fontFamily: 'Poppins',
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                SizedBox(height: 2.h),
-                                Text(
-                                  t.inputHafalanForm.pilihDaftarSurat,
-                                  style: TextStyle(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: colors.textPrimary,
-                                    fontFamily: 'Poppins',
-                                  ),
+                                Icon(
+                                  Icons.add_circle_outline,
+                                  size: 22.sp,
+                                  color: colors.primary,
                                 ),
                               ],
                             ),
                           ),
-                          Icon(
-                            Icons.add_circle_outline,
-                            size: 22.sp,
-                            color: colors.primary,
-                          ),
-                        ],
-                      ),
+                        ),
+                        SizedBox(height: 12.h),
+                      ],
                     ),
                   ),
-                  SizedBox(height: 12.h),
+                ),
 
-                  // ── Selected surah cards ──
-                  ...List.generate(_selectedSurahs.length, (index) {
-                    return _buildSurahCard(
-                      index,
-                      _selectedSurahs[index],
-                      colors,
-                    );
-                  }),
-
-                  // ── Juz ──
-                  _buildTextField(
-                    t.inputHafalanForm.juz,
-                    _juzController,
-                    colors,
-                    keyboardType: TextInputType.text, // Text because it can contain comma-separated values like "29, 30"
-                    readOnly: true,
-                    helperText: 'Dihitung otomatis dari surat & rentang ayat',
+                // ── Selected surah cards (lazily built via SliverList.builder) ──
+                if (_selectedSurahs.isNotEmpty)
+                  SliverPadding(
+                    padding: EdgeInsets.symmetric(horizontal: 20.w),
+                    sliver: SliverList.builder(
+                      itemCount: _selectedSurahs.length,
+                      itemBuilder: (context, index) {
+                        final sel = _selectedSurahs[index];
+                        return KeyedSubtree(
+                          key: ValueKey(sel.surah.id),
+                          child: _buildSurahCard(index, sel, colors),
+                        );
+                      },
+                    ),
                   ),
-                  SizedBox(height: 24.h),
 
-                  // ── Penilaian header ──
-                  Row(
-                    children: [
-                      Container(
-                        width: 3.5.w,
-                        height: 16.h,
-                        decoration: BoxDecoration(
-                          color: colors.primary,
-                          borderRadius: BorderRadius.circular(2.r),
+                // ── Juz & Penilaian section ──
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // ── Juz ──
+                        _buildTextField(
+                          t.inputHafalanForm.juz,
+                          _juzController,
+                          colors,
+                          keyboardType: TextInputType.text, // Text because it can contain comma-separated values like "29, 30"
+                          readOnly: true,
+                          helperText: 'Dihitung otomatis dari surat & rentang ayat',
                         ),
-                      ),
-                      SizedBox(width: 8.w),
-                      Text(
-                        t.inputHafalanForm.penilaian,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w700,
-                          color: colors.textPrimary,
-                          fontFamily: 'Poppins',
+                        SizedBox(height: 24.h),
+
+                        // ── Penilaian header ──
+                        Row(
+                          children: [
+                            Container(
+                              width: 3.5.w,
+                              height: 16.h,
+                              decoration: BoxDecoration(
+                                color: colors.primary,
+                                borderRadius: BorderRadius.circular(2.r),
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            Text(
+                              t.inputHafalanForm.penilaian,
+                              style: TextStyle(
+                                fontSize: 15.sp,
+                                fontWeight: FontWeight.w700,
+                                color: colors.textPrimary,
+                                fontFamily: 'Poppins',
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 14.h),
+                        SizedBox(height: 14.h),
 
-                  // ── Kelancaran ──
-                  _buildScoringField(
-                    t.inputHafalanForm.kelancaran,
-                    t.inputHafalanForm.skalaPenilaian,
-                    Icons.speed,
-                    _kelancaranController,
-                    colors,
-                    errorText: _kelancaranError,
-                  ),
-                  SizedBox(height: 12.h),
+                        // ── Kelancaran ──
+                        _buildScoringField(
+                          t.inputHafalanForm.kelancaran,
+                          t.inputHafalanForm.skalaPenilaian,
+                          Icons.speed,
+                          _kelancaranController,
+                          colors,
+                          errorText: _kelancaranError,
+                        ),
+                        SizedBox(height: 12.h),
 
-                  // ── Tajwid ──
-                  _buildScoringField(
-                    t.inputHafalanForm.tajwid,
-                    t.inputHafalanForm.skalaPenilaian,
-                    Icons.record_voice_over_outlined,
-                    _tajwidController,
-                    colors,
-                    errorText: _tajwidError,
+                        // ── Tajwid ──
+                        _buildScoringField(
+                          t.inputHafalanForm.tajwid,
+                          t.inputHafalanForm.skalaPenilaian,
+                          Icons.record_voice_over_outlined,
+                          _tajwidController,
+                          colors,
+                          errorText: _tajwidError,
+                        ),
+                        SizedBox(height: 32.h),
+                      ],
+                    ),
                   ),
-                  SizedBox(height: 32.h),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
 
@@ -889,24 +692,26 @@ class _InputHafalanScreenState extends State<InputHafalanScreen>
                       if (confirmed && context.mounted) {
                         final isBadalSession = ActiveSessionHelper.isBadalActive(context);
                         final actualUser = ActiveSessionHelper.getActualBadalUser(context);
+                        final typeStr = _tabController.index == 0 ? 'Ziyadah' : 'Murajaah';
+                        final submissionCreatedAt = _isEditMode
+                            ? widget.editRecords!.first.createdAt
+                            : DateTime.now();
+                        final batchIdPrefix =
+                            DateTime.now().microsecondsSinceEpoch.toString();
+                        final isBadal = isBadalSession ||
+                            (_isEditMode && (widget.editRecords!.firstOrNull?.isBadal ?? false));
+                        final badalGuruId = isBadalSession
+                            ? actualUser?.linkedDocId
+                            : (_isEditMode ? widget.editRecords!.firstOrNull?.badalGuruId : null);
+                        final badalGuruNama = isBadalSession
+                            ? actualUser?.displayName
+                            : (_isEditMode ? widget.editRecords!.firstOrNull?.badalGuruNama : null);
 
                         final models = _selectedSurahs.map((sel) {
-                          final typeStr = _tabController.index == 0 ? 'Ziyadah' : 'Murajaah';
                           final ayatStart = int.tryParse(sel.ayatAwalController.text) ?? 1;
-                          final originalCreatedAt = _isEditMode
-                              ? widget.editRecords!.first.createdAt
-                              : DateTime.now();
-                          final isBadal = isBadalSession ||
-                              (_isEditMode && (widget.editRecords!.firstOrNull?.isBadal ?? false));
-                          final badalGuruId = isBadalSession
-                              ? actualUser?.linkedDocId
-                              : (_isEditMode ? widget.editRecords!.firstOrNull?.badalGuruId : null);
-                          final badalGuruNama = isBadalSession
-                              ? actualUser?.displayName
-                              : (_isEditMode ? widget.editRecords!.firstOrNull?.badalGuruNama : null);
 
                           return HafalanSantriModel(
-                            id: DateTime.now().microsecondsSinceEpoch.toString() + sel.surah.id.toString(),
+                            id: '${batchIdPrefix}_${sel.surah.id}',
                             santriId: widget.santriId,
                             halaqohId: widget.halaqohId,
                             guruId: widget.guruId,
@@ -919,7 +724,7 @@ class _InputHafalanScreenState extends State<InputHafalanScreen>
                             juz: int.tryParse(_juzController.text) ?? sel.surah.juzForAyat(ayatStart) ?? sel.surah.juzStart,
                             nilaiKelancaran: kelancaranVal!,
                             nilaiTajwid: tajwidVal!,
-                            createdAt: originalCreatedAt,
+                            createdAt: submissionCreatedAt,
                             isSynced: false,
                             isBadal: isBadal,
                             badalGuruId: badalGuruId,
@@ -1022,9 +827,13 @@ class _InputHafalanScreenState extends State<InputHafalanScreen>
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
+                  final removed = _selectedSurahs[index];
                   setState(() {
-                    _selectedSurahs[index].dispose();
                     _selectedSurahs.removeAt(index);
+                    _updateJuzDisplay();
+                  });
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    removed.dispose();
                   });
                 },
                 child: Padding(
@@ -1329,7 +1138,12 @@ class _InputHafalanScreenState extends State<InputHafalanScreen>
                 size: 20.sp,
                 color: hasError ? colors.red : colors.textSecondary,
               ),
-              suffixIcon: _buildRubricIndicator(controller.text, colors),
+              suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller,
+                builder: (_, value, _) =>
+                    _buildRubricIndicator(value.text, colors) ??
+                    const SizedBox.shrink(),
+              ),
               suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(
@@ -1414,6 +1228,350 @@ class _InputHafalanScreenState extends State<InputHafalanScreen>
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Dedicated StatefulWidget for the Surah & Juz picker bottom sheet so that
+/// [_searchController] is strictly disposed in [State.dispose] *after* its
+/// [TextField] has completely unmounted (avoiding "TextEditingController was
+/// used after being disposed" during sheet dismiss animations or hot restart).
+class _SurahPickerBottomSheet extends StatefulWidget {
+  final List<SurahModel> surahList;
+  final Set<int> initialSelectedIds;
+
+  const _SurahPickerBottomSheet({
+    required this.surahList,
+    required this.initialSelectedIds,
+  });
+
+  @override
+  State<_SurahPickerBottomSheet> createState() =>
+      _SurahPickerBottomSheetState();
+}
+
+class _SurahPickerBottomSheetState extends State<_SurahPickerBottomSheet> {
+  late final TextEditingController _searchController;
+  late final Set<int> _tempSelected;
+  String _searchQuery = '';
+  int? _selectedJuz;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController();
+    _tempSelected = Set<int>.from(widget.initialSelectedIds);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final filtered = widget.surahList.where((s) {
+      if (_selectedJuz != null && !s.juzNumbers.contains(_selectedJuz)) {
+        return false;
+      }
+      if (_searchQuery.isEmpty) return true;
+      return s.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+          s.id.toString().contains(_searchQuery);
+    }).toList();
+
+    final totalCount = _tempSelected.length;
+    final allFilteredSelected =
+        filtered.isNotEmpty && filtered.every((s) => _tempSelected.contains(s.id));
+
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.75,
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      ),
+      child: Column(
+        children: [
+          SizedBox(height: 20.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        t.inputHafalanForm.pilihDaftarSurat,
+                        style: TextStyle(
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textPrimary,
+                          fontFamily: 'Poppins',
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        t.inputHafalanForm.pilihSatuAtauLebihSurat,
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          color: colors.textSecondary,
+                          fontFamily: 'Poppins',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Icon(
+                    Icons.close,
+                    size: 22.sp,
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 16.h),
+          // ── Juz Filter ──
+          SizedBox(
+            height: 40.h,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              itemCount: 31, // "Semua" + 30 Juz
+              itemBuilder: (ctx, index) {
+                final isSemua = index == 0;
+                final juzNum = index;
+                final isSelected =
+                    isSemua ? _selectedJuz == null : _selectedJuz == juzNum;
+                return Padding(
+                  padding: EdgeInsets.only(right: 8.w),
+                  child: ChoiceChip(
+                    label: Text(
+                      isSemua
+                          ? t.inputHafalanForm.semua
+                          : t.inputHafalanForm.juzLabel(juz: juzNum),
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w500,
+                        color: isSelected ? Colors.white : colors.textPrimary,
+                      ),
+                    ),
+                    selected: isSelected,
+                    selectedColor: colors.primary,
+                    backgroundColor: colors.surface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    side: BorderSide(
+                      color: isSelected ? colors.primary : colors.border,
+                    ),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 4.w, vertical: 8.h),
+                    onSelected: (_) {
+                      setState(() {
+                        _selectedJuz = isSemua ? null : juzNum;
+                      });
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+          SizedBox(height: 12.h),
+          // ── Search Field ──
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            child: Container(
+              decoration: BoxDecoration(
+                color: colors.background,
+                borderRadius: BorderRadius.circular(8.r),
+                border: Border.all(color: colors.border, width: 1),
+              ),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (v) => setState(() => _searchQuery = v),
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontFamily: 'Poppins',
+                  color: colors.textPrimary,
+                ),
+                decoration: InputDecoration(
+                  hintText: t.inputHafalanForm.cariNamaSurat,
+                  hintStyle: TextStyle(
+                    fontSize: 14.sp,
+                    fontFamily: 'Poppins',
+                    color: colors.textSecondary.withValues(alpha: 0.5),
+                  ),
+                  prefixIcon: Icon(
+                    Icons.search,
+                    color: colors.textSecondary,
+                    size: 20.sp,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 12.h,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: 8.h),
+          if (_selectedJuz != null && filtered.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 2.h, 20.w, 6.h),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${t.inputHafalanForm.juzLabel(juz: _selectedJuz!)} · ${filtered.length} Surat',
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w500,
+                      color: colors.textSecondary,
+                      fontFamily: 'Poppins',
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () {
+                      setState(() {
+                        if (allFilteredSelected) {
+                          for (final s in filtered) {
+                            _tempSelected.remove(s.id);
+                          }
+                        } else {
+                          for (final s in filtered) {
+                            _tempSelected.add(s.id);
+                          }
+                        }
+                      });
+                    },
+                    borderRadius: BorderRadius.circular(20.r),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 5.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.primary.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(20.r),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            allFilteredSelected
+                                ? Icons.remove_done_rounded
+                                : Icons.done_all_rounded,
+                            size: 14.sp,
+                            color: colors.primary,
+                          ),
+                          SizedBox(width: 5.w),
+                          Text(
+                            allFilteredSelected
+                                ? 'Batal Pilih Semua'
+                                : 'Pilih Semua',
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                              color: colors.primary,
+                              fontFamily: 'Poppins',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Expanded(
+            child: ListView.builder(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              itemCount: filtered.length,
+              itemBuilder: (_, idx) {
+                final surah = filtered[idx];
+                final isSelected = _tempSelected.contains(surah.id);
+                return InkWell(
+                  onTap: () {
+                    setState(() {
+                      if (isSelected) {
+                        _tempSelected.remove(surah.id);
+                      } else {
+                        _tempSelected.add(surah.id);
+                      }
+                    });
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 14.h),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36.w,
+                          height: 36.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: colors.primary.withValues(alpha: 0.08),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            surah.id.toString(),
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w600,
+                              color: colors.primary,
+                              fontFamily: 'Poppins',
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 14.w),
+                        Expanded(
+                          child: Text(
+                            surah.name,
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w500,
+                              color: colors.textPrimary,
+                              fontFamily: 'Poppins',
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          isSelected
+                              ? Icons.check_circle
+                              : Icons.radio_button_unchecked,
+                          size: 24.sp,
+                          color: isSelected ? colors.primary : colors.border,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
+            child: PrimaryButton(
+              width: double.infinity,
+              height: 48.h,
+              onPressed: totalCount > 0
+                  ? () => Navigator.pop(context, Set<int>.from(_tempSelected))
+                  : null,
+              label: totalCount > 0
+                  ? t.inputHafalanForm.konfirmasiPilihanCount(count: totalCount)
+                  : t.inputHafalanForm.konfirmasiPilihan,
+              borderRadius: 8.r,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

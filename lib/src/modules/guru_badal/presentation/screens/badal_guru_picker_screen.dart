@@ -13,6 +13,7 @@ import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/guru_cubi
 import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/guru_state.dart';
 import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/halaqoh_cubit.dart';
 import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/halaqoh_state.dart';
+import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/santri_cubit.dart';
 
 /// Screen displayed immediately when a substitute teacher (Guru Badal) logs in.
 ///
@@ -38,6 +39,15 @@ class _BadalGuruPickerScreenState extends State<BadalGuruPickerScreen> {
 
   void _selectGuru(BuildContext context, GuruModel guru, HalaqohModel? halaqoh) {
     context.read<BadalSessionCubit>().selectTargetGuru(guru, halaqoh);
+    // Load only the substituted halaqoh's santri (~11 docs instead of all 227).
+    if (halaqoh != null) {
+      context.read<SantriCubit>().watchByHalaqohMembers(
+        santriIds: halaqoh.santriIds,
+        halaqohId: halaqoh.id,
+      );
+    } else {
+      context.read<SantriCubit>().setEmpty();
+    }
     final isTakhassus = guru.program == 'T' || halaqoh?.program == 'T';
     final programStr = isTakhassus ? 'takhassus' : 'reguler';
     context.router.replace(
@@ -168,8 +178,8 @@ class _BadalGuruPickerScreenState extends State<BadalGuruPickerScreen> {
   }
 
   void _retryFetch(BuildContext context) {
-    context.read<GuruCubit>().watchAll();
-    context.read<HalaqohCubit>().watchAll();
+    context.read<GuruCubit>().watchAll(force: true);
+    context.read<HalaqohCubit>().watchAll(force: true);
   }
 
   @override

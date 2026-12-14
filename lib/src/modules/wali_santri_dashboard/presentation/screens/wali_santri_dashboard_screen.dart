@@ -44,12 +44,16 @@ class WaliSantriDashboardScreen extends StatefulWidget {
       _WaliSantriDashboardScreenState();
 }
 
-class _WaliSantriDashboardScreenState extends State<WaliSantriDashboardScreen> {
+class _WaliSantriDashboardScreenState extends State<WaliSantriDashboardScreen>
+    with AutomaticKeepAliveClientMixin {
   late WaliSantriProgressHafalanCubit _progressHafalanCubit;
   late AbsensiCubit _absensiCubit;
   late SantriExtraTargetCubit _extraTargetCubit;
   String? _loadedLinkedDocId;
   String? _loadedHalaqohId;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -87,6 +91,7 @@ class _WaliSantriDashboardScreenState extends State<WaliSantriDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final colors = AppColors.of(context);
 
     // Retrieve contextual states

@@ -1,0 +1,75 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "hafalan_santri",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "santriId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "tanggalSetoran",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "hafalan_santri",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "santriId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "hafalan_santri",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "halaqohId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "absensi",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "halaqohId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "absensi",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "halaqohId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "tanggal",
+          "order": "DESCENDING"
+        }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

@@ -24,6 +24,14 @@ class GuruRepositoryImpl implements GuruRepository {
   }
 
   @override
+  Stream<List<GuruModel>> watchById(String id) {
+    return _remote.watchById(id).map((list) {
+      unawaited(_local.cacheGuru(list));
+      return list;
+    });
+  }
+
+  @override
   Future<Either<String, List<GuruModel>>> getAll() async {
     try {
       final list = await _remote.getAll();

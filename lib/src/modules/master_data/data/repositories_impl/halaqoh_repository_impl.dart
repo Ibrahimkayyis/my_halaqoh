@@ -21,6 +21,22 @@ class HalaqohRepositoryImpl implements HalaqohRepository {
   }
 
   @override
+  Stream<List<HalaqohModel>> watchByGuruId(String guruId) {
+    return _remote.watchByGuruId(guruId).map((list) {
+      unawaited(_local.cacheHalaqoh(list));
+      return list;
+    });
+  }
+
+  @override
+  Stream<List<HalaqohModel>> watchBySantriId(String santriId) {
+    return _remote.watchBySantriId(santriId).map((list) {
+      unawaited(_local.cacheHalaqoh(list));
+      return list;
+    });
+  }
+
+  @override
   Future<Either<String, List<HalaqohModel>>> getAll() async {
     try {
       final list = await _remote.getAll();

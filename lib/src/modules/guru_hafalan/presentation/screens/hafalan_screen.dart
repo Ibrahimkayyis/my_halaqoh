@@ -26,9 +26,13 @@ class HafalanScreen extends StatefulWidget {
   State<HafalanScreen> createState() => _HafalanScreenState();
 }
 
-class _HafalanScreenState extends State<HafalanScreen> {
+class _HafalanScreenState extends State<HafalanScreen>
+    with AutomaticKeepAliveClientMixin {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void dispose() {
@@ -38,6 +42,7 @@ class _HafalanScreenState extends State<HafalanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final colors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;

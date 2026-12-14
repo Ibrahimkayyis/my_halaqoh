@@ -25,11 +25,13 @@ class DashboardSummaryCubit extends Cubit<DashboardSummaryState> {
   StreamSubscription<List<HafalanSantriModel>>? _hafalanRemoteSub;
 
   // Store latest data for recomputation when either stream fires
+  String? _activeHalaqohId;
   List<AbsensiModel> _latestAbsensiList = [];
   List<String> _santriIds = [];
   Map<String, String> _santriNameMap = {};
   String _programType = 'reguler'; // 'reguler' | 'takhassus'
   Timer? _sessionCheckTimer;
+  Timer? _computeDebounceTimer;
 
   DashboardSummaryCubit(this._absensiRepo, this._hafalanRepo)
       : super(const DashboardSummaryState.initial());
@@ -48,11 +50,22 @@ class DashboardSummaryCubit extends Cubit<DashboardSummaryState> {
     required Map<String, String> santriNameMap,
     String programType = 'reguler',
   }) {
-    emit(const DashboardSummaryState.loading());
-
     _santriIds = santriIds;
     _santriNameMap = santriNameMap;
     _programType = programType;
+
+    // If streams are already active for the exact same halaqoh (e.g. SantriCubit
+    // resolved slightly after HalaqohCubit and updated santriIds/santriNameMap),
+    // recompute locally without tearing down and re-opening Firestore listeners.
+    if (_activeHalaqohId == halaqohId &&
+        _absensiRemoteSub != null &&
+        _hafalanRemoteSub != null) {
+      _computeAndEmit();
+      return;
+    }
+
+    _activeHalaqohId = halaqohId;
+    emit(const DashboardSummaryState.loading());
 
     // Start periodic timer to check for session time transitions
     _startSessionCheckTimer();
@@ -71,7 +84,7 @@ class DashboardSummaryCubit extends Cubit<DashboardSummaryState> {
     // Background stream to sync remote attendance updates to local Hive cache
     _absensiRemoteSub?.cancel();
     _absensiRemoteSub = _absensiRepo.watchByHalaqohFromRemote(halaqohId).listen(
-      (_) => _computeAndEmit(),
+      (_) => _scheduleCompute(),
       onError: (e) {}, // Silently fail/ignore in background
     );
 
@@ -80,15 +93,15 @@ class DashboardSummaryCubit extends Cubit<DashboardSummaryState> {
     _hafalanSub?.cancel();
     _hafalanSub = _hafalanRepo.watchAnyChanges().listen(
       (_) {
-        // Recompute with the latest absensi data + fresh hafalan reads
-        _computeAndEmit();
+        // Recompute with the latest absensi data + fresh hafalan reads (debounced)
+        _scheduleCompute();
       },
     );
 
     // Background stream to sync remote hafalan updates to local Hive cache
     _hafalanRemoteSub?.cancel();
     _hafalanRemoteSub = _hafalanRepo.watchByHalaqohFromRemote(halaqohId).listen(
-      (_) => _computeAndEmit(),
+      (_) => _scheduleCompute(),
       onError: (e) {}, // Silently fail/ignore in background
     );
 
@@ -99,7 +112,19 @@ class DashboardSummaryCubit extends Cubit<DashboardSummaryState> {
   /// Explicitly recompute and emit dashboard summary metrics.
   /// Called when returning to the dashboard tab from attendance or hafalan tabs.
   void refresh() {
+    _computeDebounceTimer?.cancel();
     _computeAndEmit();
+  }
+
+  /// Debounces rapid background stream bursts (150ms) so bulk submissions
+  /// only trigger a single Hive scan and dashboard rebuild.
+  void _scheduleCompute() {
+    _computeDebounceTimer?.cancel();
+    _computeDebounceTimer = Timer(const Duration(milliseconds: 150), () {
+      if (!isClosed) {
+        _computeAndEmit();
+      }
+    });
   }
 
   /// Starts a periodic timer to detect when the clock advances past a session boundary
@@ -195,9 +220,11 @@ class DashboardSummaryCubit extends Cubit<DashboardSummaryState> {
         : 0.0;
 
     // ── 3. Latest Setoran — group into submission groups ──
+    // Window of 150 records ensures a single multi-juz submission (40-60 surahs)
+    // does not crowd out the other recent submission groups.
     final allRecentHafalan = _hafalanRepo.getRecentHafalanBySantriIds(
       _santriIds,
-      limit: 50,
+      limit: 150,
     );
 
     // Merge today's records with recent records (deduped by ID)
@@ -267,6 +294,7 @@ class DashboardSummaryCubit extends Cubit<DashboardSummaryState> {
   @override
   Future<void> close() {
     _sessionCheckTimer?.cancel();
+    _computeDebounceTimer?.cancel();
     _absensiSub?.cancel();
     _absensiRemoteSub?.cancel();
     _hafalanSub?.cancel();

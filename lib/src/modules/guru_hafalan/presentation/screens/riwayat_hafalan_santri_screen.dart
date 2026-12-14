@@ -205,12 +205,6 @@ class _RiwayatHafalanSantriScreenState
     return _dayNames[date.weekday % 7];
   }
 
-  /// Filter the loaded data based on filter selection
-  List<HafalanSantriModel> _applyFilter(List<HafalanSantriModel> data) {
-    if (_filterKey == 'semua') return data;
-    return data.where((r) => r.jenis == _filterKey).toList();
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
@@ -277,11 +271,14 @@ class _RiwayatHafalanSantriScreenState
                       ),
                     ),
                     loaded: (allRecords) {
-                      final filtered = _applyFilter(allRecords);
-                      final groups = _groupIntoSubmissions(filtered);
-
-                      // Count submissions (groups), not individual records
+                      // Group once instead of twice per build, then filter groups
                       final allGroups = _groupIntoSubmissions(allRecords);
+                      final groups = _filterKey == 'semua'
+                          ? allGroups
+                          : allGroups
+                              .where((g) => g.jenis == _filterKey)
+                              .toList();
+
                       final totalBaru = allGroups
                           .where((g) => g.jenis == 'Ziyadah')
                           .length;

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:my_halaqoh/src/modules/master_data/data/datasources/local/master_data_local_datasource.dart';
 import 'package:my_halaqoh/src/modules/master_data/data/datasources/remote/source/abstract/target_hafalan_remote_datasource.dart';
 import 'package:my_halaqoh/src/modules/master_data/domain/models/target_hafalan_model.dart';
@@ -30,6 +31,15 @@ class TargetHafalanRepositoryImpl implements TargetHafalanRepository {
       final fallback = _local.getAllTargetHafalan();
       if (fallback.isNotEmpty) {
         yield fallback;
+      } else if (e is FirebaseException && e.code == 'permission-denied') {
+        // Ignore transient permission-denied fired while signing out / evicting session.
+        var isSignedOut = false;
+        try {
+          isSignedOut = FirebaseAuth.instance.currentUser == null;
+        } catch (_) {}
+        if (!isSignedOut) {
+          rethrow;
+        }
       } else {
         rethrow;
       }

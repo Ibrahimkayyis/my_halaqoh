@@ -18,6 +18,24 @@ class HalaqohRemoteDataSourceImpl implements HalaqohRemoteDataSource {
   }
 
   @override
+  Stream<List<HalaqohModel>> watchByGuruId(String guruId) {
+    return _col.where('guruId', isEqualTo: guruId).snapshots().map((snap) {
+      final list = snap.docs.map(HalaqohMapper.fromFirestore).toList();
+      list.sort((a, b) => a.nama.compareTo(b.nama));
+      return list;
+    });
+  }
+
+  @override
+  Stream<List<HalaqohModel>> watchBySantriId(String santriId) {
+    return _col.where('santriIds', arrayContains: santriId).snapshots().map((snap) {
+      final list = snap.docs.map(HalaqohMapper.fromFirestore).toList();
+      list.sort((a, b) => a.nama.compareTo(b.nama));
+      return list;
+    });
+  }
+
+  @override
   Future<List<HalaqohModel>> getAll() async {
     final snap = await _col.orderBy('nama').get();
     return snap.docs.map(HalaqohMapper.fromFirestore).toList();

@@ -26,6 +26,24 @@ export const onDeleteUser = onDocumentDeleted(
             return;
         }
 
+        const db = admin.firestore();
+
+        // Clean up aggregated hafalan summary & lock doc when a santri is deleted
+        // (runs even if the santri had no linked Auth user yet).
+        if (collection === "santri") {
+            try {
+                const cleanupBatch = db.batch();
+                cleanupBatch.delete(db.collection("santri_hafalan_summary").doc(event.params.docId));
+                cleanupBatch.delete(db.collection("_hafalan_summary_locks").doc(event.params.docId));
+                await cleanupBatch.commit();
+            } catch (cleanupErr) {
+                console.warn(
+                    `Failed to clean up santri_hafalan_summary for santri ${event.params.docId}:`,
+                    cleanupErr
+                );
+            }
+        }
+
         const data = snap.data();
         const authUid = data?.authUid;
 
@@ -34,7 +52,6 @@ export const onDeleteUser = onDocumentDeleted(
             return;
         }
 
-        const db = admin.firestore();
         const userRef = db.collection("users").doc(authUid);
 
         try {

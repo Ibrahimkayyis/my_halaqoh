@@ -19,6 +19,14 @@ class GuruRemoteDataSourceImpl implements GuruRemoteDataSource {
   }
 
   @override
+  Stream<List<GuruModel>> watchById(String id) {
+    return _col.doc(id).snapshots().map((doc) {
+      if (!doc.exists) return const <GuruModel>[];
+      return [GuruMapper.fromFirestore(doc)];
+    });
+  }
+
+  @override
   Future<List<GuruModel>> getAll() async {
     final snap = await _col.orderBy('nama').get();
     return snap.docs.map(GuruMapper.fromFirestore).toList();

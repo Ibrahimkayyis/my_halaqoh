@@ -9,6 +9,8 @@ import 'package:my_halaqoh/src/core/service_locator/service_locator.dart';
 import 'package:my_halaqoh/src/core/theme/app_colors.dart';
 import 'package:my_halaqoh/src/modules/auth/presentation/cubits/auth_cubit.dart';
 import 'package:my_halaqoh/src/modules/auth/presentation/cubits/auth_state.dart';
+import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/halaqoh_cubit.dart';
+import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/halaqoh_state.dart';
 import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/santri_cubit.dart';
 import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/santri_state.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -80,10 +82,23 @@ class _NotificationListScreenState extends State<NotificationListScreen> {
           ActiveSessionHelper.getActiveLinkedDocId(context) ?? '';
       final role = ActiveSessionHelper.getActiveRole(context) ?? '';
       if (linkedDocId.isNotEmpty) {
+        String? halaqohId;
+        context.read<HalaqohCubit>().state.maybeWhen(
+          loaded: (list) {
+            for (final h in list) {
+              if (h.santriIds.contains(linkedDocId)) {
+                halaqohId = h.id;
+                break;
+              }
+            }
+          },
+          orElse: () {},
+        );
         unawaited(badgeCubit.start(
           isWaliSantri: role == 'santri' || role == 'wali_santri',
           linkedDocId: linkedDocId,
           uid: uid,
+          halaqohId: halaqohId,
         ));
       } else {
         // No linked document — nothing to stream. Show the empty state

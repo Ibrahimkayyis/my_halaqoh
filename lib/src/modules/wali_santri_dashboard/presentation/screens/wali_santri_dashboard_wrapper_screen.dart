@@ -10,7 +10,10 @@ import 'package:my_halaqoh/src/core/theme/app_colors.dart';
 import 'package:my_halaqoh/src/modules/auth/presentation/cubits/auth_cubit.dart';
 import 'package:my_halaqoh/src/modules/auth/presentation/cubits/auth_state.dart';
 import 'package:my_halaqoh/src/core/helpers/active_session_helper.dart';
+import 'package:my_halaqoh/src/modules/master_data/domain/models/halaqoh_model.dart';
 import 'package:my_halaqoh/src/modules/master_data/domain/models/santri_model.dart';
+import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/halaqoh_cubit.dart';
+import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/halaqoh_state.dart';
 import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/santri_cubit.dart';
 import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/santri_state.dart';
 import 'package:my_halaqoh/src/modules/notifications/presentation/cubits/notification_badge_cubit.dart';
@@ -79,17 +82,20 @@ class _WaliSantriDashboardWrapperScreenState
         orElse: () {},
       );
 
-      // Start the global notification badge pipeline for this session.
-      _startNotificationBadge();
+      // Start the global notification badge pipeline immediately if halaqoh is
+      // already resolved; otherwise BlocListener<HalaqohCubit> starts it as soon
+      // as the scoped halaqohId arrives (avoiding an unscoped global absensi scan).
+      final halaqohState = context.read<HalaqohCubit>().state;
+      halaqohState.maybeWhen(
+        loaded: (list) => _startNotificationBadge(halaqohList: list),
+        orElse: () {},
+      );
     });
   }
 
-  /// Starts the global [NotificationBadgeCubit] live subscription.
-  ///
-  /// Uses [ActiveSessionHelper] so super_admin impersonation resolves the
-  /// impersonated santri's linkedDocId correctly, while [uid] stays the real
-  /// logged-in account (used as the SharedPreferences read-state key).
-  void _startNotificationBadge() {
+  /// Starts the global [NotificationBadgeCubit] live subscription scoped to
+  /// the santri's [halaqohId] when available.
+  void _startNotificationBadge({List<HalaqohModel>? halaqohList}) {
     if (!mounted) return;
     final authState = context.read<AuthCubit>().state;
     String uid = '';
@@ -103,12 +109,36 @@ class _WaliSantriDashboardWrapperScreenState
     final role = ActiveSessionHelper.getActiveRole(context) ?? '';
     if (linkedDocId.isEmpty) return;
 
+    String? halaqohId;
+    if (halaqohList != null) {
+      for (final h in halaqohList) {
+        if (h.santriIds.contains(linkedDocId)) {
+          halaqohId = h.id;
+          break;
+        }
+      }
+    }
+    if (halaqohId == null) {
+      context.read<SantriCubit>().state.maybeWhen(
+        loaded: (sList) {
+          for (final s in sList) {
+            if (s.id == linkedDocId && (s.halaqohId?.isNotEmpty ?? false)) {
+              halaqohId = s.halaqohId;
+              break;
+            }
+          }
+        },
+        orElse: () {},
+      );
+    }
+
     final isWaliSantri = role == 'santri' || role == 'wali_santri';
 
     unawaited(sl<NotificationBadgeCubit>().start(
       isWaliSantri: isWaliSantri,
       linkedDocId: linkedDocId,
       uid: uid,
+      halaqohId: halaqohId,
     ));
   }
 
@@ -236,20 +266,33 @@ class _WaliSantriDashboardWrapperScreenState
       ),
     ];
 
-    return BlocListener<AuthCubit, AuthState>(
-      listener: (context, state) {
-        state.maybeWhen(
-          authenticated: (userMeta) {
-            if (userMeta.role == 'santri') {
-              _initializeFCMToken(userMeta);
-            }
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AuthCubit, AuthState>(
+          listener: (context, state) {
+            state.maybeWhen(
+              authenticated: (userMeta) {
+                if (userMeta.role == 'santri') {
+                  _initializeFCMToken(userMeta);
+                }
+              },
+              unauthenticated: () {
+                context.router.replaceAll([const LoginRoute()]);
+              },
+              orElse: () {},
+            );
           },
-          unauthenticated: () {
-            context.router.replaceAll([const LoginRoute()]);
+        ),
+        BlocListener<HalaqohCubit, HalaqohState>(
+          listener: (context, state) {
+            state.maybeWhen(
+              loaded: (list) => _startNotificationBadge(halaqohList: list),
+              error: (_) => _startNotificationBadge(),
+              orElse: () {},
+            );
           },
-          orElse: () {},
-        );
-      },
+        ),
+      ],
       child: Scaffold(
         backgroundColor: colors.background,
         extendBody: true,

@@ -34,10 +34,13 @@ class MyHalaqohScreen extends StatefulWidget {
   State<MyHalaqohScreen> createState() => _MyHalaqohScreenState();
 }
 
-class _MyHalaqohScreenState extends State<MyHalaqohScreen> {
+class _MyHalaqohScreenState extends State<MyHalaqohScreen>
+    with AutomaticKeepAliveClientMixin {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-  String? _syncedHalaqohId;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -62,6 +65,7 @@ class _MyHalaqohScreenState extends State<MyHalaqohScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final colors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -86,13 +90,6 @@ class _MyHalaqohScreenState extends State<MyHalaqohScreen> {
       },
       orElse: () {},
     );
-
-    if (myHalaqoh != null && myHalaqoh!.id != _syncedHalaqohId) {
-      _syncedHalaqohId = myHalaqoh!.id;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        sl<HafalanSantriRepository>().syncHalaqohFromRemote(_syncedHalaqohId!);
-      });
-    }
 
     List<SantriModel> mySantriList = [];
     bool isSantriLoading = false;

@@ -5,6 +5,9 @@ abstract class GuruRemoteDataSource {
   /// Real-time stream of all guru documents.
   Stream<List<GuruModel>> watchAll();
 
+  /// Real-time stream of a single guru document (1 doc read for non-badal guru).
+  Stream<List<GuruModel>> watchById(String id);
+
   /// Fetch all guru documents once.
   Future<List<GuruModel>> getAll();
 

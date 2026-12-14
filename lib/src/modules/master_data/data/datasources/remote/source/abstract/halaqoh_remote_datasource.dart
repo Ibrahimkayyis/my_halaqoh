@@ -5,6 +5,12 @@ abstract class HalaqohRemoteDataSource {
   /// Real-time stream of all halaqoh documents.
   Stream<List<HalaqohModel>> watchAll();
 
+  /// Real-time stream of halaqoh documents assigned to [guruId].
+  Stream<List<HalaqohModel>> watchByGuruId(String guruId);
+
+  /// Real-time stream of halaqoh documents containing [santriId] in `santriIds`.
+  Stream<List<HalaqohModel>> watchBySantriId(String santriId);
+
   /// Fetch all halaqoh documents once.
   Future<List<HalaqohModel>> getAll();
 

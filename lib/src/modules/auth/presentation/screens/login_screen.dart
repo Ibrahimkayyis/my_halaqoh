@@ -10,10 +10,6 @@ import 'package:my_halaqoh/src/core/widget/widgets.dart';
 import 'package:my_halaqoh/src/modules/auth/presentation/cubits/auth_cubit.dart';
 import 'package:my_halaqoh/src/modules/auth/presentation/cubits/auth_state.dart';
 import 'package:my_halaqoh/src/modules/auth/presentation/widgets/forgot_password_bottom_sheet.dart';
-import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/guru_cubit.dart';
-import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/halaqoh_cubit.dart';
-import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/santri_cubit.dart';
-import 'package:my_halaqoh/src/modules/master_data/presentation/cubits/target_hafalan_cubit.dart';
 
 @RoutePage()
 class LoginScreen extends StatefulWidget {
@@ -188,14 +184,8 @@ class _LoginScreenState extends State<LoginScreen> {
               ScaffoldMessenger.of(context).clearSnackBars();
               _showTerminatedDialog(context, deviceName);
             },
-            authenticated: (user) {
-              // Restart Firestore streams for the newly authenticated user.
-              context.read<GuruCubit>().watchAll();
-              context.read<SantriCubit>().watchAll();
-              context.read<HalaqohCubit>().watchAll();
-              context.read<TargetHafalanCubit>().watchAll();
-              // Note: Route redirection is handled centrally by AuthCubit listener in main.dart
-            },
+            // Note: Master data streams & route redirection are handled centrally
+            // by BlocListener<AuthCubit> in main.dart.
             orElse: () {},
           );
         },

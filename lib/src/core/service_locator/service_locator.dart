@@ -29,6 +29,7 @@ import 'package:my_halaqoh/src/modules/auth/presentation/cubits/auth_cubit.dart'
 import 'package:my_halaqoh/src/core/services/storage_service.dart';
 import 'package:my_halaqoh/src/core/services/device_service.dart';
 import 'package:my_halaqoh/src/core/services/activity_log_service.dart';
+import 'package:my_halaqoh/src/core/services/sync_watermark_service.dart';
 import 'package:my_halaqoh/src/modules/notifications/presentation/cubits/notification_badge_cubit.dart';
 
 // Master Data — Data Layer
@@ -264,8 +265,14 @@ Future<void> initDependencies() async {
   );
 
   // ── Guru Absensi — Repository ──────────────────────────────────────────────
+  sl.registerLazySingleton<SyncWatermarkService>(() => SyncWatermarkService());
   sl.registerLazySingleton<AbsensiRepository>(
-    () => AbsensiRepositoryImpl(sl(), sl(), sl<ActivityLogService>()),
+    () => AbsensiRepositoryImpl(
+      sl(),
+      sl(),
+      sl<ActivityLogService>(),
+      watermarkService: sl<SyncWatermarkService>(),
+    ),
   );
 
   // ── Guru Absensi — Sync Service ────────────────────────────────────────────
@@ -286,7 +293,12 @@ Future<void> initDependencies() async {
 
   // ── Guru Hafalan — Repository ──────────────────────────────────────────────
   sl.registerLazySingleton<HafalanSantriRepository>(
-    () => HafalanSantriRepositoryImpl(sl(), sl(), sl<ActivityLogService>()),
+    () => HafalanSantriRepositoryImpl(
+      sl(),
+      sl(),
+      sl<ActivityLogService>(),
+      watermarkService: sl<SyncWatermarkService>(),
+    ),
   );
 
   // ── Guru Hafalan — Sync Service ────────────────────────────────────────────

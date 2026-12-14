@@ -3,7 +3,12 @@ import '../../../../../domain/models/absensi_model.dart';
 /// Contract for the remote attendance data source.
 abstract class AbsensiRemoteDataSource {
   /// Real-time stream of attendance records for a halaqoh.
-  Stream<List<AbsensiModel>> watchByHalaqoh(String halaqohId);
+  /// When [updatedSince] is provided, restricts the stream to documents with
+  /// `updatedAt >= updatedSince` (requires composite index `halaqohId ASC, updatedAt ASC`).
+  Stream<List<AbsensiModel>> watchByHalaqoh(
+    String halaqohId, {
+    DateTime? updatedSince,
+  });
 
   /// One-time fetch of attendance records for a halaqoh.
   Future<List<AbsensiModel>> getByHalaqoh(String halaqohId);

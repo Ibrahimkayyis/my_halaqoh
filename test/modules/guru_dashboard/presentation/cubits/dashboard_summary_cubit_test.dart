@@ -214,5 +214,32 @@ void main() {
         orElse: () => fail('State should be loaded after refresh'),
       );
     });
+
+    test('debounces rapid hafalan stream bursts into a single recompute', () async {
+      final santriIds = ['santri-1'];
+
+      cubit.loadDashboardData(
+        halaqohId: 'h-1',
+        santriIds: santriIds,
+        santriNameMap: {'santri-1': 'Ahmad'},
+        programType: 'reguler',
+      );
+      await pumpEventQueue();
+
+      clearInteractions(mockHafalanRepo);
+
+      // Fire 20 rapid remote + local change notifications (simulating bulk submit)
+      for (int i = 0; i < 10; i++) {
+        hafalanChangeController.add(null);
+        hafalanRemoteStreamController.add([]);
+      }
+
+      // Wait past the 150ms debounce window
+      await Future<void>.delayed(const Duration(milliseconds: 220));
+
+      // Should have recomputed ONCE instead of 20 times
+      verify(() => mockHafalanRepo.getHafalanByHalaqohAndDate(santriIds, any()))
+          .called(1);
+    });
   });
 }

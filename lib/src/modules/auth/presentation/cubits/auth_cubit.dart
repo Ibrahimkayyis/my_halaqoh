@@ -6,8 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:my_halaqoh/src/core/service_locator/service_locator.dart';
 import 'package:my_halaqoh/src/core/services/activity_log_service.dart';
 import 'package:my_halaqoh/src/core/services/device_service.dart';
+import 'package:my_halaqoh/src/core/services/sync_watermark_service.dart';
 import 'package:my_halaqoh/src/modules/auth/domain/models/device_session_model.dart';
 import 'package:my_halaqoh/src/modules/auth/domain/models/user_model.dart';
+import 'package:my_halaqoh/src/modules/guru_hafalan/domain/repositories/hafalan_santri_repository.dart';
 import 'package:my_halaqoh/src/modules/master_data/data/datasources/local/master_data_local_datasource.dart';
 import 'package:my_halaqoh/src/modules/notifications/presentation/cubits/notification_badge_cubit.dart';
 import 'package:my_halaqoh/src/modules/auth/domain/repositories/auth_repository.dart';
@@ -61,6 +63,20 @@ class AuthCubit extends Cubit<AuthState> {
     } catch (_) {}
   }
 
+  /// Clears persistent incremental-sync watermarks and in-memory repository
+  /// session caches whenever Hive is wiped, ensuring the next login cleanly
+  /// re-seeds full history from Firestore.
+  Future<void> _clearLocalSyncState() async {
+    try {
+      if (sl.isRegistered<SyncWatermarkService>()) {
+        await sl<SyncWatermarkService>().clearAll();
+      }
+      if (sl.isRegistered<HafalanSantriRepository>()) {
+        sl<HafalanSantriRepository>().clearSessionCache();
+      }
+    } catch (_) {}
+  }
+
   Future<void> _fetchUserMeta() async {
     final result = await _repository.getCurrentUserMeta();
     await result.fold((failure) async {
@@ -74,6 +90,7 @@ class AuthCubit extends Cubit<AuthState> {
       } catch (_) {
         // Abaikan error jika Hive belum terinisialisasi
       }
+      await _clearLocalSyncState();
 
       emit(AuthState.error(failure));
       emit(const AuthState.unauthenticated());
@@ -84,6 +101,7 @@ class AuthCubit extends Cubit<AuthState> {
         try {
           await Hive.deleteFromDisk();
         } catch (_) {}
+        await _clearLocalSyncState();
         final message = _webOnlyRoles.contains(userMeta.role)
             ? webAdminOnlyErrorMessage
             : 'Role akun tidak valid. Hubungi admin.';
@@ -168,14 +186,17 @@ class AuthCubit extends Cubit<AuthState> {
       } catch (_) {}
     }
 
+    // Stop active Firestore notification listeners BEFORE signOut() revokes permissions.
+    await sl<NotificationBadgeCubit>().stop();
+
     await _repository.signOut();
-    unawaited(sl<NotificationBadgeCubit>().stop());
     sl<ActivityLogService>().clearCache();
     await _clearUserPrefs(uid);
 
     try {
       await Hive.deleteFromDisk();
     } catch (_) {}
+    await _clearLocalSyncState();
 
     emit(AuthState.terminatedByOtherDevice(deviceName: deviceName));
   }
@@ -220,10 +241,11 @@ class AuthCubit extends Cubit<AuthState> {
 
     _currentSessionId = null;
 
-    await _repository.signOut();
+    // Stop the global notification badge pipeline BEFORE signOut() revokes
+    // Firestore permissions so active listeners don't emit permission-denied.
+    await sl<NotificationBadgeCubit>().stop();
 
-    // Stop the global notification badge pipeline (cancels Firestore streams).
-    unawaited(sl<NotificationBadgeCubit>().stop());
+    await _repository.signOut();
 
     // Clear the ActivityLogService in-memory user meta cache so a different
     // account logging in on this device never reuses stale role/displayName
@@ -235,6 +257,7 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       await Hive.deleteFromDisk();
     } catch (_) {}
+    await _clearLocalSyncState();
 
     emit(const AuthState.unauthenticated());
   }
@@ -268,6 +291,7 @@ class AuthCubit extends Cubit<AuthState> {
         try {
           await Hive.deleteFromDisk();
         } catch (_) {}
+        await _clearLocalSyncState();
         emit(const AuthState.unauthenticated());
         return null;
       },
